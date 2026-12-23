@@ -1,8 +1,8 @@
-import { etatMatch, vainqueur, venteVisible } from '../../domaine/etats.ts'
-import type { Match, Place } from '../../domaine/types.ts'
-import type { MatchAffiche, OutilsDemo, Reponse, Stockage, TournoiResume } from '../contrat.ts'
+import { venteVisible } from '../../domaine/etats.ts'
+import type { OutilsDemo, Reponse, Stockage } from '../contrat.ts'
 import { VERSION, type BaseDemo } from './base.ts'
-import { creerExemples } from './exemples.ts'
+import { creerExemples, elevesInventes } from './exemples.ts'
+import { gestionTournois, inventerScores, resumeBde, tournoisPublics } from './tournoisDemo.ts'
 
 const CLE = 'site-bde:demo'
 
@@ -47,42 +47,11 @@ export function creerStockageDemo(casier: Casier | null): Stockage & { demo: Out
   }
 
   /** Relit, modifie, écrit d'un seul coup. */
-  function modifier(action: (base: BaseDemo) => Reponse<null>): Reponse<null> {
+  function modifier<T>(action: (base: BaseDemo) => Reponse<T>): Reponse<T> {
     const base = lire()
     const reponse = action(base)
     if (reponse.ok) ecrire(base)
     return reponse
-  }
-
-  const nom = (base: BaseDemo, p: Place) => ('attente' in p ? p.attente : (base.equipes.find((e) => e.id === p.equipeId)?.nom ?? 'Équipe retirée'))
-
-  function matchsAffiches(base: BaseDemo, tournoiId?: string): MatchAffiche[] {
-    return base.matchs
-      .filter((m) => tournoiId === undefined || m.tournoiId === tournoiId)
-      .flatMap((m: Match) => {
-        const t = base.tournois.find((x) => x.id === m.tournoiId)
-        return t?.publie ? [{ ...m, tournoiNom: t.nom, tournoiSlug: t.slug, sport: t.sport, nomA: nom(base, m.a), nomB: nom(base, m.b) }] : []
-      })
-      .toSorted((x, y) => `${x.jour}${x.debut}`.localeCompare(`${y.jour}${y.debut}`))
-  }
-
-  function resumes(base: BaseDemo): TournoiResume[] {
-    return base.tournois
-      .filter((t) => t.publie)
-      .map((t) => {
-        const matchs = matchsAffiches(base, t.id)
-        const dossiers = base.inscriptions.filter((i) => i.tournoiId === t.id)
-        const finale = matchs.find((m) => m.tour === 'finale')
-        const gagnant = finale && vainqueur(finale)
-        return {
-          ...t,
-          placesPrises: dossiers.filter((i) => i.etat !== 'refusee').length,
-          enAttente: dossiers.filter((i) => i.etat === 'attente').length,
-          matchsJoues: matchs.filter((m) => m.score).length,
-          matchsTotal: matchs.length,
-          champion: finale && gagnant ? (gagnant === 'a' ? finale.nomA : finale.nomB) : null,
-        }
-      })
   }
 
   return {
@@ -95,22 +64,7 @@ export function creerStockageDemo(casier: Casier | null): Stockage & { demo: Out
           return oui(null)
         }),
     },
-    tournois: {
-      lister: async () => {
-        const base = lire()
-        return oui(base.reglages.parties.tournois ? resumes(base) : [])
-      },
-      lire: async (slug) => {
-        const base = lire()
-        const tournoi = base.reglages.parties.tournois ? resumes(base).find((t) => t.slug === slug) : undefined
-        if (!tournoi) return introuvable("Ce tournoi n'existe pas.")
-        return oui({ tournoi, equipes: base.equipes.filter((e) => e.tournoiId === tournoi.id), matchs: matchsAffiches(base, tournoi.id) })
-      },
-      listerMatchs: async () => {
-        const base = lire()
-        return oui(base.reglages.parties.tournois ? matchsAffiches(base) : [])
-      },
-    },
+    tournois: tournoisPublics(lire, modifier),
     ventes: {
       listerVisibles: async () => {
         const base = lire()
@@ -123,15 +77,8 @@ export function creerStockageDemo(casier: Casier | null): Stockage & { demo: Out
       },
     },
     bde: {
-      resume: async () => {
-        const base = lire()
-        const etats = matchsAffiches(base).map((m) => etatMatch(m, base.aujourdhui))
-        return oui({
-          scoresASaisir: etats.filter((e) => e === 'score-attendu').length,
-          matchsAujourdhui: etats.filter((e) => e === 'aujourdhui').length,
-          equipesAValider: base.inscriptions.filter((i) => i.etat === 'attente').length,
-        })
-      },
+      resume: async () => oui(resumeBde(lire())),
+      tournois: gestionTournois(lire, modifier),
       listerVentes: async () => oui(lire().ventes),
       activerVente: async (id, active) =>
         modifier((base) => {
@@ -157,6 +104,12 @@ export function creerStockageDemo(casier: Casier | null): Stockage & { demo: Out
         ecrire(creerExemples())
         return oui(null)
       },
+      exempleDossier: (t) => ({
+        nom: 'Les Quinze-Vingts',
+        joueurs: elevesInventes(210, t.joueursParEquipe),
+        libres: { lundi: 3, mardi: 3, jeudi: 1, vendredi: 3 },
+      }),
+      inventerScores: async () => modifier((base) => oui(inventerScores(base))),
       enregistrementPossible: () => enregistre,
     },
   }

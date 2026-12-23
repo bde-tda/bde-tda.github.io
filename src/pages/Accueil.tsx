@@ -15,8 +15,8 @@ import { stockage } from '../stockage/index.ts'
 /** Le titre de l'accueil est une information, pas un slogan. */
 function titreDuJour(matchs: MatchAffiche[], tournois: TournoiResume[], aujourdhui: Jour): { debut: string; fort: string } {
   if (matchs.some((m) => m.jour === aujourdhui && !m.score)) return { debut: 'Ce midi,', fort: 'on joue' }
-  const prochain = matchs.find((m) => m.jour > aujourdhui)
-  if (prochain) return { debut: 'Prochain match :', fort: jourLong(prochain.jour) }
+  const prochain = matchs.find((m) => m.jour !== null && m.jour > aujourdhui)
+  if (prochain?.jour) return { debut: 'Prochain match :', fort: jourLong(prochain.jour) }
   if (tournois.some((t) => etatTournoi(t, t.placesPrises, aujourdhui) === 'inscriptions')) return { debut: 'Inscris', fort: 'ton équipe' }
   return { debut: 'Bienvenue', fort: 'au BDE' }
 }
@@ -47,8 +47,8 @@ export function Accueil() {
       {(m) => (
         <Lu de={tournois}>
           {(t) => {
-            const duJour = m.filter((x) => x.jour === aujourdhui)
-            const derniers = m.filter((x) => x.score && x.jour < aujourdhui).slice(-2).toReversed()
+            const duJour = m.filter((x) => x.jour === aujourdhui && !x.annule && !x.sansJouer)
+            const derniers = m.filter((x) => x.score && x.jour && x.jour < aujourdhui).slice(-2).toReversed()
             const aLaUne = t.filter((x) => !x.termine).toSorted((x) => (etatTournoi(x, x.placesPrises, aujourdhui) === 'inscriptions' ? -1 : 1))
             return (
               <>

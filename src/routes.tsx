@@ -8,11 +8,18 @@ import { Envois, Presentation } from './pages/PagesDemo.tsx'
 import { Erreur, Introuvable } from './pages/Introuvable.tsx'
 import { Matchs } from './pages/Matchs.tsx'
 import { PageVente } from './pages/PageVente.tsx'
+import { Inscription } from './pages/Inscription.tsx'
+import { MonEquipe } from './pages/MonEquipe.tsx'
+import { PageEquipe } from './pages/PageEquipe.tsx'
 import { PageTournoi } from './pages/PageTournoi.tsx'
 import { Tournois } from './pages/Tournois.tsx'
 import { Aujourdhui } from './pages/bde/Aujourdhui.tsx'
+import { Deplacer } from './pages/bde/Deplacer.tsx'
+import { Feuille } from './pages/bde/Feuille.tsx'
 import { ReglagesBde } from './pages/bde/ReglagesBde.tsx'
 import { TournoisBde, VentesBde } from './pages/bde/Listes.tsx'
+import { Score } from './pages/bde/Score.tsx'
+import { NouveauTournoi, TournoiBde } from './pages/bde/TournoiBde.tsx'
 
 // L'adresse /school-cup est réservée pour plus tard : ne pas la donner à une autre page.
 // Une nouvelle page fixe s'ajoute aussi dans scripts/pages-statiques.mjs.
@@ -24,7 +31,10 @@ export const routes: RouteObject[] = [
       { path: '/', element: <Accueil /> },
       { path: '/matchs', element: <Matchs /> },
       { path: '/tournois', element: <Tournois /> },
-      { path: '/tournois/:slug', element: <PageTournoi /> },
+      { path: '/tournois/:slug/inscription', element: <Inscription /> },
+      { path: '/tournois/:slug/equipe/:id', element: <PageEquipe /> },
+      { path: '/tournois/:slug/:onglet?', element: <PageTournoi /> },
+      { path: '/mon-equipe', element: <MonEquipe /> },
       { path: '/boutique', element: <Boutique /> },
       { path: '/pulls', element: <PageVente slug="pulls" /> },
       { path: '/vente/:slug', element: <PageVente /> },
@@ -40,9 +50,15 @@ export const routes: RouteObject[] = [
     errorElement: <Erreur />,
     children: [
       { index: true, element: <Aujourdhui /> },
+      { path: 'score/:id', element: <Score /> },
+      { path: 'match/:id', element: <Deplacer /> },
+      { path: 'feuille', element: <Feuille /> },
       { path: 'tournois', element: <TournoisBde /> },
+      { path: 'tournois/nouveau', element: <NouveauTournoi /> },
+      { path: 'tournois/:id/:onglet?', element: <TournoiBde /> },
       { path: 'ventes', element: <VentesBde /> },
       { path: 'reglages', element: <ReglagesBde /> },
+      { path: '*', element: <Introuvable /> },
     ],
   },
 ]

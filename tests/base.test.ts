@@ -3,21 +3,13 @@ import { ajouterJours, heureLisible, jourComplet, quand } from '../src/domaine/d
 import { etatTournoi, etatVente, prixLisible } from '../src/domaine/etats.ts'
 import { creerExemples } from '../src/stockage/demo/exemples.ts'
 import { creerStockageDemo, type Casier } from '../src/stockage/demo/stockageDemo.ts'
-
-function fauxCasier(depart: Record<string, string> = {}): Casier & { contenu: Map<string, string> } {
-  const contenu = new Map(Object.entries(depart))
-  return { contenu, getItem: (c) => contenu.get(c) ?? null, setItem: (c, v) => void contenu.set(c, v) }
-}
-const valeur = <T,>(r: { ok: true; valeur: T } | { ok: false }): T => {
-  if (!r.ok) throw new Error('refusé')
-  return r.valeur
-}
+import { fauxCasier, valeur } from './outils.ts'
 
 describe('dates', () => {
   it('écrit les dates en français', () => {
     expect(jourComplet('2027-02-04')).toBe('jeudi 4 février 2027')
     expect(jourComplet('2027-02-01')).toBe('lundi 1er février 2027')
-    expect(heureLisible('11:55')).toBe('11 h 55')
+    expect(heureLisible('11:55')).toBe('11 h 55')
     expect(quand('2027-02-05', '2027-02-04')).toBe('demain midi')
   })
   it("ne saute pas de jour au changement d'heure", () => {
@@ -32,13 +24,13 @@ describe('exemples', () => {
     const m = base.matchs.filter((x) => x.tournoiId === 'foot-hiver')
     expect(m).toHaveLength(16)
     expect(m.filter((x) => x.score)).toHaveLength(9)
-    expect(m.filter((x) => !x.score && x.jour < base.aujourdhui)).toHaveLength(1)
+    expect(m.filter((x) => !x.score && x.jour! < base.aujourdhui)).toHaveLength(1)
   })
   it('chaque match vise de vraies équipes de son tournoi, un jour de ce tournoi', () => {
     for (const m of base.matchs) {
       const t = base.tournois.find((x) => x.id === m.tournoiId)!
       expect(t.jours).toContain(m.jour)
-      for (const p of [m.a, m.b]) if ('equipeId' in p) expect(base.equipes.find((e) => e.id === p.equipeId)?.tournoiId).toBe(m.tournoiId)
+      for (const p of [m.equipeA, m.equipeB]) if (p) expect(base.equipes.find((e) => e.id === p)?.tournoiId).toBe(m.tournoiId)
     }
   })
   it('aucun match un mercredi, un week-end, un jour férié ou en vacances', () => {

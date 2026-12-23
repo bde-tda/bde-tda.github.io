@@ -48,7 +48,7 @@ export function CarteTournoi({ t }: { t: TournoiResume }) {
         <h3><Link to={`/tournois/${t.slug}`}>{t.nom}</Link></h3>
         {debut && fin && <p className="dates">Du {jourSansNom(debut)} au {jourSansNom(fin)}</p>}
         {(etat === 'inscriptions' || etat === 'complet') && <Places t={t} />}
-        {etat === 'en-cours' && <Avancee t={t} />}
+        {etat === 'en-cours' && t.matchsTotal > 0 && <Avancee t={t} />}
         {t.champion && <p className="champion">Vainqueur : <b>{t.champion}</b></p>}
       </div>
     </article>

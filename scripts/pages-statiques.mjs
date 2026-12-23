@@ -7,9 +7,11 @@ import { copyFile, mkdir } from 'node:fs/promises'
 
 const adresses = [
   'matchs', 'tournois', 'boutique', 'pulls', 'donnees', 'envois', 'presentation',
-  'bde', 'bde/tournois', 'bde/ventes', 'bde/reglages',
+  'mon-equipe', 'bde', 'bde/tournois', 'bde/tournois/nouveau', 'bde/feuille', 'bde/ventes', 'bde/reglages',
   // Pages des exemples de la démo
-  'tournois/foot-hiver', 'tournois/basket-printemps', 'tournois/foot-rentree', 'vente/saint-valentin-2027',
+  'vente/saint-valentin-2027', 'tournois/basket-printemps/inscription',
+  ...['foot-hiver', 'basket-printemps', 'foot-rentree'].flatMap((t) => ['', '/infos', '/matchs', '/arbre', '/stats', ...(t === 'foot-rentree' ? [] : ['/poules'])].map((o) => `tournois/${t}${o}`)),
+  ...['foot-hiver', 'basket', 'foot-rentree'].flatMap((t) => ['', '/equipes', '/calendrier', '/reglages'].map((o) => `bde/tournois/${t}${o}`)),
 ]
 for (const a of adresses) {
   await mkdir(`dist/${a}`, { recursive: true })

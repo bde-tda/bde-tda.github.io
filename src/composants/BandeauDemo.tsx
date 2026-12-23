@@ -1,11 +1,14 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { oublierTout } from '../brouillon.ts'
 import { ajouterJours, jourComplet, jourLong } from '../domaine/dates.ts'
 import { useSite } from '../site.tsx'
 import { outilsDemo } from '../stockage/index.ts'
 
 const JOURS_CLES = [
+  { jour: '2027-02-09', effet: 'les demi-finales du foot' },
   { jour: '2027-02-10', effet: 'la vente de la Saint-Valentin est finie' },
+  { jour: '2027-02-11', effet: 'la finale du foot' },
   { jour: '2027-02-20', effet: 'les réservations de pulls sont fermées' },
 ]
 
@@ -22,7 +25,12 @@ export function BandeauDemo() {
     const r = await demo.avancerAu(jour)
     setMessage(r.ok ? `On est maintenant le ${jourLong(jour)}.` : r.message)
   }
+  async function inventer() {
+    const r = await demo.inventerScores()
+    setMessage(!r.ok ? r.message : r.valeur ? `${r.valeur} score${r.valeur > 1 ? 's' : ''} inventé${r.valeur > 1 ? 's' : ''}.` : 'Tous les matchs passés ont déjà un score.')
+  }
   async function remettre() {
+    oublierTout()
     await demo.remettreAZero()
     setMessage('Les exemples sont rechargés.')
   }
@@ -60,6 +68,9 @@ export function BandeauDemo() {
               <small>{c.effet}</small>
             </button>
           ))}
+
+          <h3>Aller plus vite</h3>
+          <button type="button" className="bouton second" onClick={() => void inventer()}>Inventer les scores manquants<small>jusqu'à aujourd'hui compris</small></button>
 
           <h3>Recommencer</h3>
           <button type="button" className="bouton second" onClick={() => void remettre()}>Remettre la démo à zéro</button>

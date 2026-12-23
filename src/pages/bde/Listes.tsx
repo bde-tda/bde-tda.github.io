@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { NOMS_ETATS } from '../../composants/CarteTournoi.tsx'
 import { Chantier, Lu, Titre } from '../../composants/Communs.tsx'
 import { etatTournoi } from '../../domaine/etats.ts'
@@ -7,7 +8,7 @@ import { InterrupteursVentes } from './Interrupteurs.tsx'
 
 export function TournoisBde() {
   const { reglages, aujourdhui } = useSite()
-  const tournois = useLecture('tournois', () => stockage.tournois.lister())
+  const tournois = useLecture('tournois-bde', () => stockage.bde.tournois.lister())
   return (
     <>
       <Titre onglet="Tournois, espace BDE">Tournois</Titre>
@@ -16,7 +17,7 @@ export function TournoisBde() {
           {(liste) => (
             <ul className="lignes">
               {liste.map((t) => (
-                <li key={t.id}><b>{t.nom}</b><span>{NOMS_ETATS[etatTournoi(t, t.placesPrises, aujourdhui)]}, {t.placesPrises} équipes sur {t.placesMax}</span></li>
+                <li key={t.id} className="ligne-lien"><Link to={`/bde/tournois/${t.id}`}>{t.nom}</Link><span>{t.publie ? NOMS_ETATS[etatTournoi(t, t.placesPrises, aujourdhui)] : 'Invisible pour les élèves'}, {t.placesPrises} équipes sur {t.placesMax}{t.enAttente > 0 && `, ${t.enAttente} à valider`}</span></li>
               ))}
             </ul>
           )}
@@ -24,7 +25,7 @@ export function TournoisBde() {
       ) : (
         <p className="alerte">Les tournois sont coupés : les élèves ne les voient pas. Tu peux les rallumer dans Réglages.</p>
       )}
-      <Chantier etape={3}>Créer un tournoi, générer le calendrier et saisir les scores se feront ici.</Chantier>
+      <Link className="bouton" to="/bde/tournois/nouveau">Créer un tournoi</Link>
     </>
   )
 }

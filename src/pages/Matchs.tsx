@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Lu, Titre, Vide } from '../composants/Communs.tsx'
-import { LigneMatch, parJour } from '../composants/LigneMatch.tsx'
-import { jourLong } from '../domaine/dates.ts'
+import { LigneMatch, parJour, TitreJour } from '../composants/LigneMatch.tsx'
 import { useLecture, useSite } from '../site.tsx'
 import { stockage } from '../stockage/index.ts'
 import { Fermee } from './Introuvable.tsx'
@@ -20,18 +19,18 @@ export function Matchs() {
       </div>
       <Lu de={matchs}>
         {(tous) => {
-          const passe = (jour: string, joue: boolean) => joue || jour < aujourdhui
-          const choisis = tous.filter((m) => passe(m.jour, m.score !== null) === (vue === 'joues'))
+          const passe = (jour: string | null, joue: boolean) => joue || (jour !== null && jour < aujourdhui)
+          const choisis = tous.filter((m) => !m.annule && !m.sansJouer && passe(m.jour, m.score !== null) === (vue === 'joues'))
           const jours = parJour(choisis)
           if (jours.length === 0) return <Vide titre={vue === 'joues' ? 'Aucun match joué pour l’instant.' : 'Aucun match prévu pour l’instant.'} />
           return (vue === 'joues' ? jours.toReversed() : jours).map(([jour, liste]) => (
             <section key={jour}>
-              <h2 className="filet"><span>{jourLong(jour)}</span></h2>
+              <TitreJour jour={jour} niveau={2} />
               {[1, 2].map((pause) => {
                 const matchsDeLaPause = liste.filter((m) => m.pause === pause)
                 return matchsDeLaPause.length > 0 && (
                   <div key={pause}>
-                    <p className="lieu">{pause === 1 ? 'Première' : 'Deuxième'} pause, {matchsDeLaPause[0]!.terrain.toLowerCase()}</p>
+                    {jour && <p className="lieu">{pause === 1 ? 'Première' : 'Deuxième'} pause, {[...new Set(matchsDeLaPause.map((m) => m.terrain.toLowerCase()))].join(' et ')}</p>}
                     <ul className="liste-matchs">{matchsDeLaPause.map((m) => <LigneMatch key={m.id} match={m} />)}</ul>
                   </div>
                 )

@@ -25,17 +25,19 @@ export function venteVisible(v: Vente, r: Reglages, aujourdhui: Jour): boolean {
   return etat === 'ouverte'
 }
 
-export type EtatMatch = 'a-venir' | 'aujourdhui' | 'score-attendu' | 'joue'
+export type EtatMatch = 'a-venir' | 'aujourdhui' | 'score-attendu' | 'joue' | 'sans-date' | 'annule'
 
 export function etatMatch(m: Match, aujourdhui: Jour): EtatMatch {
+  if (m.annule) return 'annule'
   if (m.score) return 'joue'
+  if (!m.jour) return 'sans-date'
   if (m.jour === aujourdhui) return 'aujourdhui'
   return m.jour < aujourdhui ? 'score-attendu' : 'a-venir'
 }
 
 /** Qui a gagné : 'a', 'b', ou null pour un nul ou un match pas joué. */
 export function vainqueur(m: Match): 'a' | 'b' | null {
-  if (!m.score) return null
+  if (!m.score || m.forfait === 'double') return null
   if (m.score.a !== m.score.b) return m.score.a > m.score.b ? 'a' : 'b'
   if (m.tirsAuBut && m.tirsAuBut.a !== m.tirsAuBut.b) return m.tirsAuBut.a > m.tirsAuBut.b ? 'a' : 'b'
   return null

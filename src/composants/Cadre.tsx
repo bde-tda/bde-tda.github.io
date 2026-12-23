@@ -41,7 +41,7 @@ export function Cadre() {
   // Une partie coupée disparaît du menu. La Boutique n'existe que s'il y a quelque chose à voir.
   const liens: Lien[] = [
     { vers: '/', texte: 'Accueil', icone: 'accueil' as const, exact: true },
-    ...(tournois ? [{ vers: '/matchs', texte: 'Matchs', icone: 'matchs' as const }, { vers: '/tournois', texte: 'Tournois', icone: 'tournois' as const }] : []),
+    ...(tournois ? [{ vers: '/matchs', texte: 'Matchs', icone: 'matchs' as const }, { vers: '/tournois', texte: 'Tournois', icone: 'tournois' as const, aussi: ['/mon-equipe'] }] : []),
     ...(ventes.length > 0 ? [{ vers: '/boutique', texte: 'Boutique', icone: 'boutique' as const, aussi: ['/pulls', '/vente'] }] : []),
   ]
   return (
@@ -65,6 +65,7 @@ export function Cadre() {
         <Galerie hauteur={26} />
         <p><strong>Où nous trouver</strong><br />{reglages.ouNousTrouver}</p>
         <p className="pied-liens">
+          {tournois && <Link to="/mon-equipe">J'ai un code d'équipe</Link>}
           <Link to="/donnees">Mentions légales et données</Link>
           {outilsDemo && <Link to="/bde">Voir l'espace BDE (démo)</Link>}
         </p>
