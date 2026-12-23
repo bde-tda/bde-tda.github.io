@@ -19,7 +19,7 @@ export function CadreBde() {
         <div className="entete-rang">
           <Link to="/bde" className="marque"><Logo taille={44} /><span>Espace BDE</span></Link>
           <Menu liens={LIENS} nom="Menu de l'espace BDE" />
-          <Link to="/" className="retour-site" aria-label={`Revenir au site du BDE ${reglages.nomBde}`}>Voir le site</Link>
+          <Link to="/" className="retour-site" aria-label={`Voir le site du BDE ${reglages.nomBde}`}>Voir le site</Link>
         </div>
       </header>
       <main id="contenu"><Outlet /></main>

@@ -232,7 +232,7 @@ describe('un membre crée un événement seul', () => {
     const m = (await mails())[0]!
     expect(m.modele).toBe('reservation')
     expect(m.texte).toContain('1 badge (violet, taille S)')
-    expect(m.texte).toContain('ligne « Badges »')
+    expect(m.texte).toMatch(/ligne «\sBadges\s»/)
     const liste = s.demo.fausseListe(id)
     expect(liste).toContain('Badges')
     expect(liste).not.toContain('Pull')

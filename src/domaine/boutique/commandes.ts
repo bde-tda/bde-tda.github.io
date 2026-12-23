@@ -58,7 +58,7 @@ export function tableauTailles(commandes: Commande[], p: Produit): { tailles: st
 /* ---------- Ce que tape l'élève ---------- */
 
 const NOM = /^\p{L}[\p{L} '’-]*$/u
-const MAIL = /^[^\s@<>,;:"()[\]\\]+@[^\s@<>,;:"()[\]\\]+\.[a-z]{2,}$/i
+export const MAIL = /^[^\s@<>,;:"()[\]\\]+@[^\s@<>,;:"()[\]\\]+\.[a-z]{2,}$/i
 const espaces = (s: string) => s.replace(/\s+/g, ' ').trim()
 
 export const rangerSaisie = (s: CommandeSaisie, p?: Produit): CommandeSaisie => ({ ...s, pour: p?.destinataire && s.pour ? rangerPour(s.pour, p) : null, prenom: espaces(s.prenom), nom: espaces(s.nom), mail: s.mail.trim() })

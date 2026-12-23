@@ -128,7 +128,7 @@ export function Chiffres({ d }: { d: VenteBde }) {
   const { resume: r } = d
   return (
     <dl className="chiffres">
-      <div><dt>Commandes</dt><dd>{r.commandes}</dd><small>{r.articles} {d.vente.genre === 'pulls' ? 'pull' : 'article'}{r.articles > 1 && 's'}</small></div>
+      <div><dt>Commandes</dt><dd>{r.commandes}<small>{r.articles} {d.vente.genre === 'pulls' ? 'pull' : 'article'}{r.articles > 1 && 's'}</small></dd></div>
       <div><dt>Attendu</dt><dd>{prixLisible(r.attendu)}</dd></div>
       <div><dt>Payé</dt><dd>{prixLisible(r.paye)}</dd></div>
       <div><dt>Manque</dt><dd>{prixLisible(r.manque)}</dd></div>

@@ -16,6 +16,12 @@ export interface Reglages {
   classes: string[]
 }
 
+/** Ce que le BDE change dans Réglages, sans toucher au code. */
+export type TextesSite = Pick<Reglages, 'nomBde' | 'mandat' | 'accueil' | 'ouNousTrouver' | 'classes'>
+
+/** Une personne qui peut ouvrir l'espace BDE. Jamais visible par les élèves. */
+export interface Membre { id: string; nom: string; mail: string }
+
 export type Sport = 'foot' | 'basket' | 'autre'
 export type FormatTournoi = 'poules' | 'elimination'
 export type NumeroPause = 1 | 2

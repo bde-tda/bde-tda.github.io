@@ -120,3 +120,33 @@ describe('stockage de la démo', () => {
     expect(r.find((t) => t.id === 'foot-rentree')?.champion).toBe('Les Beffrois')
   })
 })
+
+describe('réglages du site', () => {
+  const site = () => creerStockageDemo({ getItem: () => null, setItem: () => {} })
+  it('le BDE change les textes et les classes, bien rangés', async () => {
+    const s = site()
+    const r = await s.reglages.lire()
+    if (!r.ok) throw new Error()
+    expect((await s.reglages.regler({ ...r.valeur, nomBde: '  Nouveau  BDE ', mandat: '2027-2028', classes: ['2a', ' 2B ', '', '2a', '1 stmg'] })).ok).toBe(true)
+    const apres = await s.reglages.lire()
+    expect(apres.ok && apres.valeur).toMatchObject({ nomBde: 'Nouveau BDE', mandat: '2027-2028', classes: ['2A', '2B', '1 STMG'], parties: { tournois: true, pulls: true } })
+  })
+  it('refuse un texte vide, un mandat faux ou aucune classe', async () => {
+    const s = site()
+    const r = await s.reglages.lire()
+    if (!r.ok) throw new Error()
+    for (const faux of [{ nomBde: ' ' }, { mandat: '2026' }, { mandat: '2026-2028' }, { accueil: '' }, { ouNousTrouver: '' }, { classes: [' '] }, { classes: ['2A 2B 2C 2D'] }, { accueil: 'a'.repeat(141) }])
+      expect([faux, (await s.reglages.regler({ ...r.valeur, ...faux })).ok]).toEqual([faux, false])
+  })
+  it('garde toujours au moins deux membres, sans doublon, et ne les montre jamais aux élèves', async () => {
+    const s = site()
+    const noms = async () => { const r = await s.bde.membres.lister(); return r.ok ? r.valeur : [] }
+    expect((await s.bde.membres.ajouter({ nom: 'Com', mail: ' COM@exemple.fr ' })).ok).toBe(true)
+    expect((await s.bde.membres.ajouter({ nom: 'Com', mail: 'com@exemple.fr' })).ok).toBe(false)
+    expect((await s.bde.membres.ajouter({ nom: 'Com', mail: 'com@exemple' })).ok).toBe(false)
+    for (const m of (await noms()).slice(2)) expect((await s.bde.membres.retirer(m.id)).ok).toBe(true)
+    expect((await s.bde.membres.retirer((await noms())[0]!.id)).ok).toBe(false)
+    expect(await noms()).toHaveLength(2)
+    expect(JSON.stringify(await s.reglages.lire())).not.toContain('@')
+  })
+})

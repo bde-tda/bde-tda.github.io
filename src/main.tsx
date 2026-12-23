@@ -10,6 +10,18 @@ import { RouterProvider } from 'react-router/dom'
 import { FournisseurSite } from './site.tsx'
 import { routes } from './routes.tsx'
 
+// Une page ouverte avant une mise à jour cherche d'anciens fichiers : on recharge, une seule fois.
+window.addEventListener('vite:preloadError', (e) => {
+  try {
+    if (Date.now() - Number(sessionStorage.getItem('site-bde:recharge') ?? 0) < 10_000) return
+    sessionStorage.setItem('site-bde:recharge', String(Date.now()))
+  } catch {
+    return
+  }
+  e.preventDefault()
+  location.reload()
+})
+
 const routeur = createBrowserRouter(routes, { basename: import.meta.env.BASE_URL })
 
 createRoot(document.getElementById('racine')!).render(

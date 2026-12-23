@@ -1,0 +1,12 @@
+/* Tout l'espace BDE, chargé seulement quand un membre l'ouvre : les élèves ne le téléchargent pas. */
+export { CadreBde } from '../../composants/CadreBde.tsx'
+export { Aujourdhui } from './Aujourdhui.tsx'
+export { Deplacer } from './Deplacer.tsx'
+export { Feuille } from './Feuille.tsx'
+export { Imprimer } from './evenements/Imprimer.tsx'
+export { NouvelEvenement } from './evenements/ReglagesEvenement.tsx'
+export { TournoisBde, VentesBde } from './Listes.tsx'
+export { ReglagesBde } from './ReglagesBde.tsx'
+export { Score } from './Score.tsx'
+export { NouveauTournoi, TournoiBde } from './TournoiBde.tsx'
+export { VenteBde } from './ventes/VenteBde.tsx'

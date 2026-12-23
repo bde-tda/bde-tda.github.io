@@ -1,4 +1,4 @@
-import type { Commande, Equipe, Inscription, Joueur, Jour, ListeRecue, Mail, Match, NomMail, Paiement, Reglages, TexteMail, Tournoi, Vente } from '../../domaine/types.ts'
+import type { Commande, Equipe, Inscription, Joueur, Jour, ListeRecue, Mail, Match, Membre, NomMail, Paiement, Reglages, TexteMail, Tournoi, Vente } from '../../domaine/types.ts'
 
 /** De quoi annuler le dernier changement de calendrier. */
 export interface AncienCalendrier {
@@ -10,6 +10,7 @@ export interface BaseDemo {
   version: number
   aujourdhui: Jour
   reglages: Reglages
+  membres: Membre[]
   tournois: Tournoi[]
   equipes: Equipe[]
   joueurs: Joueur[]
@@ -30,4 +31,4 @@ export interface BaseDemo {
 }
 
 /** À augmenter dès que les exemples ou la forme des données changent : les exemples sont alors rechargés. */
-export const VERSION = 6
+export const VERSION = 7

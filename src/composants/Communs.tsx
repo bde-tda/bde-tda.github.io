@@ -11,13 +11,6 @@ export function Titre({ children, onglet }: { children: ReactNode; onglet: strin
   return <h1 className="titre">{children}</h1>
 }
 
-/** Dit clairement ce qui n'est pas encore construit. Ces encarts disparaissent étape après étape. */
-export const Chantier = ({ etape, children }: { etape: number; children: ReactNode }) => (
-  <p className="chantier">
-    <strong>Étape {etape} du projet.</strong> {children}
-  </p>
-)
-
 export const Vide = ({ titre, children }: { titre: string; children?: ReactNode }) => (
   <div className="vide">
     <svg viewBox="0 0 80 96" width="64" aria-hidden="true">

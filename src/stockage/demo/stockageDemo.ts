@@ -1,3 +1,4 @@
+import { erreurMembre, erreurTextes, rangerMembre, rangerTextes } from '../../domaine/reglages.ts'
 import type { OutilsDemo, Reponse, Stockage } from '../contrat.ts'
 import { VERSION, type BaseDemo } from './base.ts'
 import { gestionVentes, outilsBoutique, resumeVentes, ventesPubliques } from './boutiqueDemo.ts'
@@ -13,6 +14,7 @@ const CLE = 'site-bde:demo'
 export type Casier = Pick<Storage, 'getItem' | 'setItem'>
 
 const oui = <T>(valeur: T): Reponse<T> => ({ ok: true, valeur })
+const refus = (message: string): Reponse<never> => ({ ok: false, motif: 'refuse', message })
 const introuvable = (message: string): Reponse<never> => ({ ok: false, motif: 'introuvable', message })
 
 /** `adresseSite` : pour écrire les liens personnels dans les mails. */
@@ -69,6 +71,14 @@ export function creerStockageDemo(casier: Casier | null, adresseSite = 'https://
           base.reglages.parties[partie] = active
           return oui(null)
         }),
+      regler: async (textes) =>
+        modifier((base) => {
+          const propre = rangerTextes(textes)
+          const erreur = erreurTextes(propre)
+          if (erreur) return refus(erreur)
+          Object.assign(base.reglages, propre)
+          return oui(null)
+        }),
     },
     tournois: tournoisPublics(lire, modifier),
     ventes: ventesPubliques(lire, modifier, outils),
@@ -88,6 +98,23 @@ export function creerStockageDemo(casier: Casier | null, adresseSite = 'https://
           vente.active = active
           return oui(null)
         }),
+      membres: {
+        lister: async () => oui(lire().membres),
+        ajouter: async (m) =>
+          modifier((base) => {
+            const propre = rangerMembre(m)
+            const erreur = erreurMembre(propre, base.membres)
+            if (erreur) return refus(erreur)
+            base.membres.push({ ...propre, id: crypto.randomUUID() })
+            return oui(null)
+          }),
+        retirer: async (id) =>
+          modifier((base) => {
+            if (base.membres.length <= 2) return refus("Garde au moins deux personnes. Sinon, si l'une part, plus personne ne peut ouvrir l'espace BDE.")
+            base.membres = base.membres.filter((m) => m.id !== id)
+            return oui(null)
+          }),
+      },
     },
     surChangement(rappel) {
       abonnes.add(rappel)

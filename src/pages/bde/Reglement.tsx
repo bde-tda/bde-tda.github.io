@@ -91,9 +91,9 @@ export function ChampsPoints({ r, changer }: Props) {
   const monter = (i: number) => mettre({ criteres: r.criteres.map((c, k) => (k === i - 1 ? r.criteres[i]! : k === i ? r.criteres[i - 1]! : c)) })
   return (
     <>
-      <Nombre nom="Victoire" unite="pts" valeur={r.points.victoire} max={10} changer={(victoire) => mettre({ points: { ...r.points, victoire } })} />
-      {r.regles.nul && <Nombre nom="Match nul" unite="pts" valeur={r.points.nul} max={10} changer={(nul) => mettre({ points: { ...r.points, nul } })} />}
-      <Nombre nom="Défaite" unite="pts" valeur={r.points.defaite} max={10} changer={(defaite) => mettre({ points: { ...r.points, defaite } })} />
+      <Nombre nom="Victoire" unite={r.points.victoire > 1 ? 'pts' : 'pt'} valeur={r.points.victoire} max={10} changer={(victoire) => mettre({ points: { ...r.points, victoire } })} />
+      {r.regles.nul && <Nombre nom="Match nul" unite={r.points.nul > 1 ? 'pts' : 'pt'} valeur={r.points.nul} max={10} changer={(nul) => mettre({ points: { ...r.points, nul } })} />}
+      <Nombre nom="Défaite" unite={r.points.defaite > 1 ? 'pts' : 'pt'} valeur={r.points.defaite} max={10} changer={(defaite) => mettre({ points: { ...r.points, defaite } })} />
       <Nombre nom="Score d'un forfait" unite="à 0" valeur={r.regles.forfait} min={1} max={30} changer={(forfait) => mettre({ regles: { ...r.regles, forfait } })} />
       <p className="champ-nom">En cas d'égalité, on regarde dans l'ordre</p>
       <ol className="ordre">

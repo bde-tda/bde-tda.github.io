@@ -152,6 +152,11 @@ export function creerExemples(): BaseDemo {
       ouNousTrouver: 'Au stand du BDE, dans la cour, pendant la première pause du midi.',
       classes: CLASSES,
     },
+    membres: [
+      { id: 'm1', nom: 'Présidence (exemple)', mail: 'presidence@exemple.fr' },
+      { id: 'm2', nom: 'Sport (exemple)', mail: 'sport@exemple.fr' },
+      { id: 'm3', nom: 'Trésorerie (exemple)', mail: 'tresorerie@exemple.fr' },
+    ],
     tournois: [foot, basket, rentree],
     equipes,
     joueurs,

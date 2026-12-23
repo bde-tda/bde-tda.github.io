@@ -3,7 +3,7 @@ import type { Ligne } from '../domaine/tournoi/classement.ts'
 import type { SaisieScore } from '../domaine/tournoi/statistiques.ts'
 import type { Resume, Remboursement } from '../domaine/boutique/commandes.ts'
 import type { Comparaison } from '../domaine/boutique/comparer.ts'
-import type { PourSaisie, Commande, CommandeSaisie, Dossier, Inscription, Jour, LigneListe, Mail, Match, NomMail, Paiement, Partie, Produit, Reglages, ReglesSport, TexteMail, Tournoi, Vente } from '../domaine/types.ts'
+import type { PourSaisie, Commande, CommandeSaisie, Dossier, Inscription, Jour, LigneListe, Mail, Match, Membre, NomMail, Paiement, Partie, Produit, Reglages, ReglesSport, TexteMail, TextesSite, Tournoi, Vente } from '../domaine/types.ts'
 
 /*
  * Le contrat entre les pages et le stockage.
@@ -268,6 +268,7 @@ export interface Stockage {
   reglages: {
     lire(): Promise<Reponse<Reglages>>
     activerPartie(partie: Partie, active: boolean): Promise<Reponse<null>>
+    regler(textes: TextesSite): Promise<Reponse<null>>
   }
   tournois: {
     lister(): Promise<Reponse<TournoiResume[]>>
@@ -302,6 +303,12 @@ export interface Stockage {
     evenements: GestionEvenements
     listerVentes(): Promise<Reponse<Vente[]>>
     activerVente(id: string, active: boolean): Promise<Reponse<null>>
+    /** Qui peut ouvrir l'espace BDE. Dans la démo, la liste ne bloque personne. */
+    membres: {
+      lister(): Promise<Reponse<Membre[]>>
+      ajouter(m: Omit<Membre, 'id'>): Promise<Reponse<null>>
+      retirer(id: string): Promise<Reponse<null>>
+    }
   }
   /** Prévient quand quelque chose a changé. Renvoie de quoi se désabonner. */
   surChangement(rappel: () => void): () => void

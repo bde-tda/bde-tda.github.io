@@ -37,15 +37,15 @@ export function BandeauDemo() {
 
   return (
     <>
-      <div className="bandeau-demo">
+      <section className="bandeau-demo" aria-label="Démo">
         <span>
           <strong>Démo, données fictives</strong>
-          <span className="bandeau-jour"> {jourLong(aujourdhui)}</span>
+          <span className="bandeau-jour">{jourLong(aujourdhui)}</span>
         </span>
         <button type="button" onClick={() => { setMessage(''); panneau.current?.showModal() }}>
           Outils
         </button>
-      </div>
+      </section>
       <dialog ref={panneau} className="panneau" aria-labelledby="titre-demo" onClick={(e) => e.target === e.currentTarget && fermer()}>
         <div className="panneau-contenu">
           <h2 id="titre-demo">Outils de la démo</h2>
