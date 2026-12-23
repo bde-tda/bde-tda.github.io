@@ -21,8 +21,8 @@ b, strong { font-weight: 700; }
 small { font-size: .875rem; }
 :focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; border-radius: 4px; }
 h1, h2, h3 { font-family: var(--texte); font-weight: 800; line-height: 1.12; letter-spacing: -.035em; text-wrap: balance; }
-/* Le mot en italique des titres */
-h1 em, h2 em { font: italic 400 1.08em/1 'Instrument Serif', Georgia, serif; letter-spacing: -.02em; padding-right: .06em; color: var(--violet); background: linear-gradient(100deg, #5a259c 0%, #8144d2 55%, #3f7fdc 115%); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+/* Le mot en couleur des titres */
+h1 em, h2 em { font-style: normal; color: var(--violet); background: linear-gradient(100deg, #5a259c 0%, #8144d2 60%, #4f7fdc 120%); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; padding: 0 .04em .1em 0; }
 h1::first-letter, h2::first-letter, h3::first-letter { text-transform: uppercase; }
 h2 { font-size: 1.625rem; margin-bottom: 1rem; }
 h3 { font-size: 1.25rem; margin: 1.25rem 0 .6rem; }
@@ -65,19 +65,44 @@ main > .fiche { padding: 18px 20px; border-radius: 22px; background: #fff; box-s
 .menu a.active { color: var(--fonce); background: var(--voile); }
 .menu a:focus-visible { outline-offset: -4px; border-radius: 21px; }
 
-/* Haut de l'accueil */
-.affiche { display: grid; gap: 78px; padding: 14px 0 0; }
-main > .affiche { margin-top: 0; }
-.affiche-texte { display: grid; gap: 12px; justify-items: center; text-align: center; }
-.affiche h1 { font-size: clamp(3rem, 15vw, 5.5rem); line-height: .98; letter-spacing: -.05em; }
-.affiche h1 em { display: block; padding-bottom: .08em; }
-.affiche-texte p { font-size: 1.1875rem; color: var(--gris); }
-.affiche-texte p::first-letter { text-transform: uppercase; }
-.affiche .bouton { margin-top: 8px; }
-.affiche-carte { position: relative; padding: 58px 12px 12px; border-radius: 26px; background: linear-gradient(140deg, rgb(255 255 255 / .92), rgb(255 255 255 / .6)); box-shadow: inset 0 0 0 1px #fff, var(--ombre-forte); }
-.affiche-carte > .image-3d { position: absolute; top: -68px; left: 50%; width: 116px; height: 116px; margin-left: -58px; filter: drop-shadow(0 16px 14px rgb(58 28 112 / .28)); }
-.affiche-carte.seule { background: none; box-shadow: none; min-height: 150px; }
-.affiche-carte.seule > .image-3d { top: -20px; width: 160px; height: 160px; margin-left: -80px; }
+/* Les pulls en vedette, tout en haut de l'accueil */
+.vedette { position: relative; padding: 8px 8px 22px; border-radius: 28px; background: radial-gradient(circle at 80% 0, #fff, transparent 58%), radial-gradient(circle at 0 70%, rgb(96 165 250 / .3), transparent 55%), #e2d6fb; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .8), var(--ombre-forte); overflow: hidden; }
+main > .vedette { margin-top: 4px; }
+.vedette-image { position: relative; height: clamp(250px, 76vw, 330px); display: grid; place-items: center; }
+.vedette-image svg { position: absolute; height: 100%; width: auto; filter: drop-shadow(0 22px 18px rgb(58 28 112 / .3)); }
+.vedette-image svg:first-child:not(:last-child) { height: 80%; translate: 27% -7%; rotate: 9deg; }
+.vedette-image svg:last-child:not(:first-child) { height: 98%; translate: -11% 3%; rotate: -5deg; }
+.vedette-image img { width: 100%; height: 100%; object-fit: cover; border-radius: 21px; }
+.vedette-texte { position: relative; display: grid; gap: 12px; justify-items: center; text-align: center; padding: 6px 10px 0; }
+.vedette h1 { font-size: clamp(2.375rem, 11.5vw, 4.75rem); line-height: 1; letter-spacing: -.05em; }
+.vedette p { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; font-weight: 600; }
+.vedette p b { padding: 5px 16px; border-radius: 20px; background: #fff; color: var(--fonce); font-size: 1.375rem; font-weight: 800; letter-spacing: -.02em; }
+.vedette .bouton { margin-top: 4px; }
+/* Toute l'affiche se touche */
+.vedette .bouton::before { content: ''; position: absolute; inset: -400px -40px -40px; }
+
+/* Les matchs du jour, équipe contre équipe */
+.affiche { display: grid; gap: 18px; justify-items: center; }
+.affiche-tete { display: flex; align-items: center; gap: 14px; justify-self: start; }
+.affiche-tete .image-3d { flex: none; width: 76px; height: 76px; filter: drop-shadow(0 12px 10px rgb(58 28 112 / .28)); }
+.affiche h1, .affiche h2 { margin: 0; font-size: clamp(1.875rem, 8.6vw, 3.25rem); line-height: 1.02; letter-spacing: -.045em; }
+.affiche-tete p { margin-top: 4px; color: var(--gris); text-wrap: balance; }
+.affiche > .bouton { margin: 0; }
+.affiche-tete p::first-letter { text-transform: uppercase; }
+.affiche .liste-matchs { width: 100%; }
+main > .affiche.premier { margin-top: 18px; }
+.duels .match { padding: 16px 14px 18px; gap: 12px; border-radius: 24px; }
+.duels .match-quoi { justify-content: center; }
+.duels .match-corps { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 8px; }
+.duels .match-equipes { display: contents; }
+.duels .equipe { flex-direction: column; justify-content: flex-start; gap: 8px; text-align: center; font-size: clamp(.9375rem, 4.6vw, 1.125rem); font-weight: 800; letter-spacing: -.02em; }
+.duels .equipe > span { flex: none; max-width: 100%; }
+.duels .equipe:last-child { order: 3; }
+.duels .equipe > b { font-size: 2rem; line-height: 1; }
+.duels .ecusson { width: 60px; height: 60px; font-size: 1.25rem; }
+.duels .match-quand { order: 2; min-width: 0; padding: 0; border: 0; height: 60px; }
+.duels .match-quand b { padding: 8px 14px; border-radius: 22px; background: var(--voile); color: var(--fonce); font-size: 1.25rem; }
+.duels .match-precision { text-align: center; }
 .image-3d { object-fit: contain; }
 
 /* Bas de l'accueil : l'invitation */
@@ -87,7 +112,6 @@ main > .affiche { margin-top: 0; }
 .invitation .image-3d { width: 120px; height: 120px; margin-bottom: 6px; filter: drop-shadow(0 18px 16px rgb(58 28 112 / .28)); }
 
 .titre { font-size: clamp(2.125rem, 10vw, 3.5rem); line-height: 1.04; letter-spacing: -.045em; margin: 18px 0 18px; }
-.titre em { padding-bottom: .1em; }
 .chapeau { font-size: 1.1875rem; color: var(--gris); max-width: 40rem; margin-bottom: 1.5rem; }
 .filet { font-size: 1.375rem; }
 .lieu { color: var(--gris); font-size: .9375rem; margin: .25rem 0 .75rem; }
@@ -103,6 +127,7 @@ main > .affiche { margin-top: 0; }
 .bouton.fleche { flex-direction: row; gap: 14px; min-height: 60px; padding: 8px 9px 8px 28px; border-radius: 30px; font-size: 1.125rem; }
 .bouton.fleche::after { content: ''; width: 42px; height: 42px; border-radius: 50%; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b2fb3' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / 20px no-repeat; transition: translate .15s; }
 .bouton.fleche:hover::after { translate: 2px 0; }
+.bouton.fleche.second::after { background-color: #e8defa; }
 .bouton small { font-weight: 400; }
 section > .bouton { margin-top: 1rem; }
 
@@ -587,7 +612,6 @@ input[type='file'] { padding: 8px; }
   .grille, .cartes-ventes { gap: 24px; grid-template-columns: 1fr 1fr; align-items: stretch; }
   .equipes { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
   .panneau { margin: auto; border-radius: 28px; }
-  .affiche-carte { padding: 48px 20px 20px; }
   .classement .large { display: table-cell; }
   .feuille-equipes { grid-template-columns: 1fr 1fr; }
   .chiffres { grid-template-columns: repeat(4, 1fr); }
@@ -617,15 +641,25 @@ input[type='file'] { padding: 8px; }
   .bde h2, .formulaire h2, .texte h2, .appel h2, .apercu h2, .stats h2 { font-size: 1.625rem; }
   main > section { margin-top: 5rem; }
   .bde main > section { margin-top: 3rem; }
-  .affiche { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 56px; padding: 122px 0 20px; }
-  .affiche-texte { justify-items: start; text-align: left; gap: 18px; }
-  .affiche-texte p { font-size: 1.375rem; }
-  .affiche .liste-matchs { grid-template-columns: 1fr; }
-  .affiche-carte { padding: 84px 24px 24px; border-radius: 30px; }
-  .affiche-carte > .image-3d { top: -100px; left: auto; right: 34px; width: 172px; height: 172px; margin: 0; }
-  .affiche-carte.seule > .image-3d { top: -60px; right: 60px; width: 280px; height: 280px; }
-  .affiche .match { padding: 18px 22px; }
-  .affiche .match .equipe { font-size: 1.1875rem; }
+  .vedette { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 24px; padding: 24px 32px; border-radius: 36px; }
+  main > .vedette { margin-top: 28px; }
+  .vedette-image { height: 430px; }
+  .vedette-texte { justify-items: start; text-align: left; gap: 22px; padding: 0; }
+  .vedette p { justify-content: flex-start; font-size: 1.25rem; }
+  .vedette p b { font-size: 1.75rem; padding: 6px 20px; border-radius: 26px; }
+  .vedette .bouton::before { inset: -400px -60px -200px -700px; }
+  .affiche { grid-template-columns: 1fr auto; align-items: center; gap: 24px; }
+  .affiche .liste-matchs { grid-column: 1 / -1; order: 2; gap: 24px; }
+  .affiche-tete { gap: 22px; }
+  .affiche-tete .image-3d { width: 104px; height: 104px; }
+  .affiche-tete p { font-size: 1.25rem; }
+  main > .affiche.premier { margin-top: 56px; }
+  .affiche.premier h1 { font-size: 4.5rem; }
+  .duels .match { padding: 24px 28px 28px; gap: 18px; }
+  .duels .equipe { font-size: 1.375rem; }
+  .duels .ecusson { width: 80px; height: 80px; font-size: 1.625rem; }
+  .duels .match-quand { height: 80px; }
+  .duels .match-quand b { font-size: 1.625rem; padding: 10px 20px; border-radius: 28px; }
   .invitation { padding: 24px 0 40px; }
   .invitation .image-3d { width: 170px; height: 170px; }
   .carte-haut { height: 210px; }
@@ -638,6 +672,7 @@ input[type='file'] { padding: 8px; }
   .titre { margin: 48px 0 24px; }
   .bde .titre { margin: 32px 0 20px; }
   .onglets { width: max-content; max-width: 100%; }
+  .onglets-ventes { margin: 28px 0 20px; }
   .onglets a { flex: none; padding: 0 20px; }
   section > .bouton { width: max-content; min-width: 220px; }
   .fiche { max-width: 44rem; }

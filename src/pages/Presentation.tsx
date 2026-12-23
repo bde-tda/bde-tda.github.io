@@ -7,7 +7,7 @@ import { useSite } from '../site.tsx'
 /* Trois feuilles A4 : ce que fait le site, les données et le coût, puis la réponse du lycée. */
 
 const ECRANS = [
-  { image: 'accueil', texte: "L'accueil dit tout de suite s'il y a match." },
+  { image: 'accueil', texte: "L'accueil\u00a0: les pulls, puis les matchs du jour." },
   { image: 'arbre', texte: "L'arbre d'un tournoi, jusqu'au vainqueur." },
   { image: 'pulls', texte: 'Le pull\u00a0: couleur, taille, réservation.' },
 ]

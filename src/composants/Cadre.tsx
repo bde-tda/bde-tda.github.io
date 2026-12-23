@@ -41,7 +41,7 @@ export function Cadre() {
   const liens: Lien[] = [
     { vers: '/', texte: 'Accueil', icone: 'accueil' as const, exact: true },
     ...(tournois ? [{ vers: '/matchs', texte: 'Matchs', icone: 'matchs' as const }, { vers: '/tournois', texte: 'Tournois', icone: 'tournois' as const, aussi: ['/mon-equipe'] }] : []),
-    ...(ventes.length > 0 ? [{ vers: '/boutique', texte: 'Boutique', icone: 'boutique' as const, aussi: ['/pulls', '/vente'] }] : []),
+    ...(ventes.length > 0 ? [{ vers: ventes.some((v) => v.genre === 'pulls') ? '/pulls' : '/boutique', texte: 'Boutique', icone: 'boutique' as const, aussi: ['/boutique', '/vente'] }] : []),
   ]
   return (
     <div className="site">

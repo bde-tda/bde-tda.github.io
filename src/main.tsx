@@ -1,5 +1,4 @@
 import '@fontsource/anton/latin-400.css'
-import '@fontsource/instrument-serif/latin-400-italic.css'
 import '@fontsource-variable/urbanist/wght.css'
 import './style.css'
 import { StrictMode } from 'react'
