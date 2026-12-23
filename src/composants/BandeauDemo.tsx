@@ -38,10 +38,7 @@ export function BandeauDemo() {
   return (
     <>
       <section className="bandeau-demo" aria-label="Démo">
-        <span>
-          <strong>Démo, données fictives</strong>
-          <span className="bandeau-jour">{jourLong(aujourdhui)}</span>
-        </span>
+        <span>Démo, données fictives</span>
         <button type="button" onClick={() => { setMessage(''); panneau.current?.showModal() }}>
           Outils
         </button>

@@ -148,7 +148,7 @@ export function creerExemples(): BaseDemo {
       nomBde: 'TDADDICT',
       mandat: '2026-2027',
       parties: { tournois: true, pulls: true },
-      accueil: 'Tout ce qui se passe au lycée avec le BDE.',
+      accueil: '',
       ouNousTrouver: 'Au stand du BDE, dans la cour, pendant la première pause du midi.',
       classes: CLASSES,
     },

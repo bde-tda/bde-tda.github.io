@@ -42,12 +42,6 @@ function Trefle({ r, className }: { r: number; className?: string }) {
   )
 }
 
-export const PetitTrefle = () => (
-  <svg className="petit-trefle" width="12" height="12" viewBox="-10 -10 20 20" aria-hidden="true">
-    <Trefle r={4.6} />
-  </svg>
-)
-
 /** Un petit arc par place : plein si la place est prise. */
 export function ArcsPlaces({ prises, total }: { prises: number; total: number }) {
   return (
@@ -80,7 +74,7 @@ export function Ballon({ sport }: { sport: Sport }) {
     )
   return (
     <svg viewBox="-50 -50 100 100" className="ballon" aria-hidden="true">
-      <circle r="46" fill="#f8e8e8" stroke="#1d1033" strokeWidth="5" />
+      <circle r="46" fill="#fff" stroke="#1d1033" strokeWidth="5" />
       <path d="M0 -17L16.200 -5.300L10 13.800H-10L-16.200 -5.300Z" fill="#1d1033" />
       {[0, 72, 144, 216, 288].map((a) => (
         <g key={a} transform={`rotate(${a})`}>

@@ -15,7 +15,6 @@ export function erreurTextes(t: TextesSite): string {
   if (t.nomBde.length > 24) return 'Le nom du BDE est trop long : 24 lettres au maximum.'
   const annees = /^(\d{4})-(\d{4})$/.exec(t.mandat)
   if (!annees || Number(annees[2]) !== Number(annees[1]) + 1) return 'Écris le mandat comme ceci : 2026-2027.'
-  if (!t.accueil) return "Il manque la phrase d'accueil."
   if (!t.ouNousTrouver) return "Dis où trouver le BDE : les élèves en ont besoin."
   if (t.accueil.length > 140 || t.ouNousTrouver.length > 140) return 'Une phrase est trop longue : 140 lettres au maximum.'
   if (t.classes.length === 0) return 'Il faut au moins une classe.'

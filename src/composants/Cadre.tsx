@@ -2,7 +2,7 @@ import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-rou
 import { useSite } from '../site.tsx'
 import { outilsDemo } from '../stockage/index.ts'
 import { BandeauDemo } from './BandeauDemo.tsx'
-import { Galerie, Icone, PetitTrefle, type NomIcone } from './Motifs.tsx'
+import { Galerie, Icone, type NomIcone } from './Motifs.tsx'
 
 export const Logo = ({ taille }: { taille: number }) => (
   <img src={`${import.meta.env.BASE_URL}img/logo-${taille > 88 ? 512 : 176}.webp`} width={taille} height={taille} alt="" />
@@ -24,11 +24,10 @@ export function Menu({ liens, nom }: { liens: Lien[]; nom: string }) {
       {liens.map((l) => (
         <NavLink
           key={l.vers} to={l.vers} end={l.exact ?? false}
-          className={({ isActive }) => (isActive || l.aussi?.some((a) => pathname.startsWith(a)) ? 'active' : undefined)}
+          className={({ isActive }) => (isActive || `${l.vers}/` === pathname || l.aussi?.some((a) => pathname.startsWith(a)) ? 'active' : undefined)}
         >
           <Icone nom={l.icone} />
           <span>{l.texte}</span>
-          <PetitTrefle />
         </NavLink>
       ))}
     </nav>
@@ -37,6 +36,7 @@ export function Menu({ liens, nom }: { liens: Lien[]; nom: string }) {
 
 export function Cadre() {
   const { reglages, ventes } = useSite()
+  const accueil = useLocation().pathname === '/'
   const { tournois } = reglages.parties
   // Une partie coupée disparaît du menu. La Boutique n'existe que s'il y a quelque chose à voir.
   const liens: Lien[] = [
@@ -48,11 +48,10 @@ export function Cadre() {
     <div className="site">
       <a className="evitement" href="#contenu">Aller au contenu</a>
       <BandeauDemo />
-      <header className="entete">
+      <header className={accueil ? 'entete accueil' : 'entete'}>
         <div className="entete-rang">
           <Link to="/" className="marque" aria-label={`BDE ${reglages.nomBde}, accueil`}>
-            <Logo taille={64} />
-            <span>BDE {reglages.nomBde}</span>
+            <Logo taille={132} />
           </Link>
           <Menu liens={liens} nom="Menu du site" />
         </div>

@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router'
 import { BandeauVente } from '../composants/BandeauVente.tsx'
-import { Logo } from '../composants/Cadre.tsx'
 import { CarteTournoi } from '../composants/CarteTournoi.tsx'
 import { Lu } from '../composants/Communs.tsx'
 import { LigneMatch } from '../composants/LigneMatch.tsx'
@@ -24,9 +23,8 @@ function titreDuJour(matchs: MatchAffiche[], tournois: TournoiResume[], aujourdh
 function Affiche({ debut, fort, texte }: { debut: string; fort: string; texte: string }) {
   return (
     <section className="affiche">
-      <div className="affiche-logo"><Logo taille={172} /></div>
       <h1>{debut} <em>{fort}</em></h1>
-      <p>{texte}</p>
+      {texte && <p>{texte}</p>}
     </section>
   )
 }

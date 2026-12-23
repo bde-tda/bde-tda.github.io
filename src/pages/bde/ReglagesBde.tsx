@@ -26,7 +26,7 @@ function Textes() {
           <Champ nom="Nom du BDE">{(id) => <input id={id} value={t.nomBde} maxLength={24} onChange={(e) => changer({ nomBde: e.target.value })} />}</Champ>
           <Champ nom="Mandat">{(id) => <input id={id} value={t.mandat} maxLength={9} inputMode="numeric" placeholder="2026-2027" onChange={(e) => changer({ mandat: e.target.value })} />}</Champ>
         </div>
-        <Champ nom="Phrase d'accueil" aide="Sous le grand titre de l'accueil.">{(id) => <textarea id={id} rows={2} value={t.accueil} maxLength={140} onChange={(e) => changer({ accueil: e.target.value })} />}</Champ>
+        <Champ nom="Phrase d'accueil (facultatif)" aide="Sous le titre de l'accueil. Laisse vide pour ne rien afficher.">{(id) => <textarea id={id} rows={2} value={t.accueil} maxLength={140} onChange={(e) => changer({ accueil: e.target.value })} />}</Champ>
         <Champ nom="Où nous trouver" aide="En bas de chaque page.">{(id) => <textarea id={id} rows={2} value={t.ouNousTrouver} maxLength={140} onChange={(e) => changer({ ouNousTrouver: e.target.value })} />}</Champ>
       </section>
       <section>

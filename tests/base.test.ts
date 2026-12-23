@@ -135,7 +135,7 @@ describe('réglages du site', () => {
     const s = site()
     const r = await s.reglages.lire()
     if (!r.ok) throw new Error()
-    for (const faux of [{ nomBde: ' ' }, { mandat: '2026' }, { mandat: '2026-2028' }, { accueil: '' }, { ouNousTrouver: '' }, { classes: [' '] }, { classes: ['2A 2B 2C 2D'] }, { accueil: 'a'.repeat(141) }])
+    for (const faux of [{ nomBde: ' ' }, { mandat: '2026' }, { mandat: '2026-2028' }, { ouNousTrouver: '' }, { classes: [' '] }, { classes: ['2A 2B 2C 2D'] }, { accueil: 'a'.repeat(141) }])
       expect([faux, (await s.reglages.regler({ ...r.valeur, ...faux })).ok]).toEqual([faux, false])
   })
   it('garde toujours au moins deux membres, sans doublon, et ne les montre jamais aux élèves', async () => {
