@@ -23,7 +23,8 @@ export function CadreBde() {
         </div>
       </header>
       <main id="contenu"><Outlet /></main>
-      <ScrollRestoration />
+      {/* Première page ouverte : sa clé est toujours « default », donc on prend l'adresse pour ne pas reprendre la position d'une autre page. */}
+      <ScrollRestoration getKey={(l) => (l.key === 'default' ? l.pathname : l.key)} />
     </div>
   )
 }

@@ -81,14 +81,20 @@ export const erreurDossier = (d: Dossier, t: Regles, nomsPris: string[]) => erre
 
 const SIGNES = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
 
-/** 8 signes sans ceux qui se confondent (0 et O, 1, I et L) : « K7PM-3XRT ». */
-export function nouveauCode(): string {
-  const signes: string[] = []
-  while (signes.length < 8) {
+/** Des signes tirés au sort, sans ceux qui se confondent (0 et O, 1, I et L). */
+export function signesAuHasard(combien: number): string {
+  let signes = ''
+  while (signes.length < combien) {
     // On jette les valeurs qui favoriseraient certains signes.
-    for (const n of crypto.getRandomValues(new Uint8Array(16))) if (n < 248 && signes.length < 8) signes.push(SIGNES[n % 31]!)
+    for (const n of crypto.getRandomValues(new Uint8Array(32))) if (n < 248 && signes.length < combien) signes += SIGNES[n % 31]!
   }
-  return `${signes.slice(0, 4).join('')}-${signes.slice(4).join('')}`
+  return signes
+}
+
+/** « K7PM-3XRT » */
+export function nouveauCode(): string {
+  const s = signesAuHasard(8)
+  return `${s.slice(0, 4)}-${s.slice(4)}`
 }
 
 export const lireCode = (s: string) => {

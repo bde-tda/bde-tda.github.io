@@ -175,12 +175,24 @@ export interface Match {
   changeLe: Jour | null
 }
 
+export interface Couleur { nom: string; teinte: string }
+export interface LigneGuide { taille: string; largeur: number | null; longueur: number | null }
+
 export interface Produit {
   id: string
   nom: string
   prix: Centimes | null
   paiement: 'ecole-directe' | 'sur-place'
   stockMax: number | null
+  quantiteMax: number
+  /** Listes vides : l'option n'existe pas pour ce produit. */
+  couleurs: Couleur[]
+  tailles: string[]
+  guide: LigneGuide[]
+  /** Numéros de fichiers. Vide : des emplacements « Photo 1 » les remplacent. */
+  photos: string[]
+  /** Un fichier .glb. Vide : la vue 3D reste cachée et rien n'est téléchargé. */
+  modele3d: string | null
 }
 
 export interface Vente {
@@ -188,6 +200,8 @@ export interface Vente {
   slug: string
   genre: 'pulls' | 'evenement'
   nom: string
+  /** Le début des numéros de commande : « P » donne P-001. */
+  lettres: string
   texte: string
   couleur: CouleurEvenement
   motif: 'coeurs' | 'boules' | 'oeufs' | null
@@ -196,7 +210,89 @@ export interface Vente {
   finVente: Jour
   limitePaiement: Jour
   livraison: Jour | null
+  /** Comment payer : le chemin sur École Directe, ou le lieu et l'heure au lycée. */
+  explication: string
   produits: Produit[]
 }
 
 export type CouleurEvenement = 'rose' | 'rouge' | 'dore' | 'vert' | 'bleu' | 'peche' | 'menthe' | 'lilas'
+
+/* ---------- Commandes : tout ce qui suit est privé ---------- */
+
+export type EtatCommande = 'reservee' | 'payee' | 'commandee' | 'arrivee' | 'remise' | 'annulee'
+
+export interface Trace { le: Jour; heure: Heure; qui: 'eleve' | 'bde'; texte: string }
+
+/** Un produit, une taille, une couleur. Deux tailles : deux commandes. */
+export interface Commande {
+  id: string
+  venteId: string
+  produitId: string
+  numero: string
+  /** La fin du lien personnel. Le numéro, lui, n'ouvre rien. */
+  secret: string
+  le: Jour
+  prenom: string
+  nom: string
+  classe: string
+  mail: string
+  taille: string
+  couleur: string
+  quantite: number
+  /** Figés à la réservation : un changement de prix ne touche que les suivantes. */
+  prix: Centimes
+  paiement: Produit['paiement']
+  etat: EtatCommande
+  raison: string
+  note: string
+  /** L'élève veut annuler, mais dit que sa famille a déjà payé. */
+  veutAnnuler: boolean
+  /** Le BDE accepte cette commande même s'il manque de l'argent. */
+  acceptee: boolean
+  /** Date de la commande au fournisseur. */
+  lot: Jour | null
+  relanceLe: Jour | null
+  confirmeLe: Jour | null
+  rembourseLe: Jour | null
+  historique: Trace[]
+}
+
+export interface CommandeSaisie { prenom: string; nom: string; classe: string; mail: string; taille: string; couleur: string; quantite: number }
+
+export interface Part { commande: string; montant: Centimes }
+
+/** De l'argent reçu et déjà rangé par le BDE. */
+export interface Paiement {
+  id: string
+  venteId: string
+  /** Qui, d'après la liste : nom simplifié et classe. */
+  cle: string
+  nom: string
+  classe: string
+  origine: 'liste' | 'main'
+  montant: Centimes
+  date: Jour | null
+  le: Jour
+  parts: Part[]
+  /** Ce que devient l'argent qui ne règle aucune commande. */
+  reste: 'rembourser' | 'double' | 'hors-sujet' | null
+  rembourseLe: Jour | null
+  /** Il n'est plus dans la dernière liste, mais le BDE le garde. */
+  garde: boolean
+  illisible: boolean
+}
+
+export interface LigneListe { nom: string; classe: string; montant: Centimes | null; brut: string; date: Jour | null }
+
+/** Tout ce que la comptable a envoyé jusqu'ici, additionné. */
+export interface ListeRecue {
+  le: Jour
+  arreteeAu: Jour
+  lignes: LigneListe[]
+  /** Nom de la liste → élève choisi par le BDE. `null` : aucun élève. */
+  liens: Record<string, string | null>
+}
+
+export type NomMail = 'reservation' | 'modifiee' | 'relance' | 'paiement' | 'arrivee' | 'annulee'
+export interface TexteMail { objet: string; texte: string }
+export interface Mail extends TexteMail { id: string; venteId: string; commande: string; numero: string; modele: NomMail; a: string; le: Jour; heure: Heure }

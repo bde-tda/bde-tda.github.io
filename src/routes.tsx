@@ -4,7 +4,9 @@ import { CadreBde } from './composants/CadreBde.tsx'
 import { Accueil } from './pages/Accueil.tsx'
 import { Boutique } from './pages/Boutique.tsx'
 import { Donnees } from './pages/Donnees.tsx'
-import { Envois, Presentation } from './pages/PagesDemo.tsx'
+import { Commande } from './pages/Commande.tsx'
+import { Envois } from './pages/Envois.tsx'
+import { Presentation } from './pages/PagesDemo.tsx'
 import { Erreur, Introuvable } from './pages/Introuvable.tsx'
 import { Matchs } from './pages/Matchs.tsx'
 import { PageVente } from './pages/PageVente.tsx'
@@ -19,6 +21,7 @@ import { Feuille } from './pages/bde/Feuille.tsx'
 import { ReglagesBde } from './pages/bde/ReglagesBde.tsx'
 import { TournoisBde, VentesBde } from './pages/bde/Listes.tsx'
 import { Score } from './pages/bde/Score.tsx'
+import { VenteBde } from './pages/bde/ventes/VenteBde.tsx'
 import { NouveauTournoi, TournoiBde } from './pages/bde/TournoiBde.tsx'
 
 // L'adresse /school-cup est réservée pour plus tard : ne pas la donner à une autre page.
@@ -37,6 +40,7 @@ export const routes: RouteObject[] = [
       { path: '/mon-equipe', element: <MonEquipe /> },
       { path: '/boutique', element: <Boutique /> },
       { path: '/pulls', element: <PageVente slug="pulls" /> },
+      { path: '/commande', element: <Commande /> },
       { path: '/vente/:slug', element: <PageVente /> },
       { path: '/donnees', element: <Donnees /> },
       { path: '/envois', element: <Envois /> },
@@ -57,6 +61,7 @@ export const routes: RouteObject[] = [
       { path: 'tournois/nouveau', element: <NouveauTournoi /> },
       { path: 'tournois/:id/:onglet?', element: <TournoiBde /> },
       { path: 'ventes', element: <VentesBde /> },
+      { path: 'ventes/:id/:onglet?', element: <VenteBde /> },
       { path: 'reglages', element: <ReglagesBde /> },
       { path: '*', element: <Introuvable /> },
     ],

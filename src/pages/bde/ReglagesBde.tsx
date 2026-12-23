@@ -18,7 +18,7 @@ export function ReglagesBde() {
         />
       </ul>
       <InterrupteursVentes />
-      <Chantier etape={6}>Les textes, les classes, les membres du BDE et la suppression des données arrivent au fil des étapes.</Chantier>
+      <Chantier etape={6}>Les textes, les classes et les membres du BDE se régleront ici.</Chantier>
     </>
   )
 }

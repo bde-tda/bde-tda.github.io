@@ -1,7 +1,9 @@
-import { venteVisible } from '../../domaine/etats.ts'
 import type { OutilsDemo, Reponse, Stockage } from '../contrat.ts'
 import { VERSION, type BaseDemo } from './base.ts'
+import { gestionVentes, outilsBoutique, resumeVentes, ventesPubliques } from './boutiqueDemo.ts'
 import { creerExemples, elevesInventes } from './exemples.ts'
+import { exempleCommande, fausseListe } from './exemplesBoutique.ts'
+import { viderFichiers } from './fichiers.ts'
 import { gestionTournois, inventerScores, resumeBde, tournoisPublics } from './tournoisDemo.ts'
 
 const CLE = 'site-bde:demo'
@@ -12,7 +14,8 @@ export type Casier = Pick<Storage, 'getItem' | 'setItem'>
 const oui = <T>(valeur: T): Reponse<T> => ({ ok: true, valeur })
 const introuvable = (message: string): Reponse<never> => ({ ok: false, motif: 'introuvable', message })
 
-export function creerStockageDemo(casier: Casier | null): Stockage & { demo: OutilsDemo; relire(): void } {
+/** `adresseSite` : pour écrire les liens personnels dans les mails. */
+export function creerStockageDemo(casier: Casier | null, adresseSite = 'https://exemple.fr/'): Stockage & { demo: OutilsDemo; relire(): void } {
   const abonnes = new Set<() => void>()
   const prevenir = () => abonnes.forEach((rappel) => rappel())
   let enregistre = casier !== null
@@ -54,6 +57,8 @@ export function creerStockageDemo(casier: Casier | null): Stockage & { demo: Out
     return reponse
   }
 
+  const outils = outilsBoutique(adresseSite)
+
   return {
     aujourdhui: async () => lire().aujourdhui,
     reglages: {
@@ -65,20 +70,14 @@ export function creerStockageDemo(casier: Casier | null): Stockage & { demo: Out
         }),
     },
     tournois: tournoisPublics(lire, modifier),
-    ventes: {
-      listerVisibles: async () => {
-        const base = lire()
-        return oui(base.ventes.filter((v) => venteVisible(v, base.reglages, base.aujourdhui)))
-      },
-      lire: async (slug) => {
-        const base = lire()
-        const vente = base.ventes.find((v) => v.slug === slug && venteVisible(v, base.reglages, base.aujourdhui))
-        return vente ? oui(vente) : introuvable("Cette vente n'est pas ouverte.")
-      },
-    },
+    ventes: ventesPubliques(lire, modifier, outils),
     bde: {
-      resume: async () => oui(resumeBde(lire())),
+      resume: async () => {
+        const base = lire()
+        return oui({ ...resumeBde(base), ventes: resumeVentes(base) })
+      },
       tournois: gestionTournois(lire, modifier),
+      ventes: gestionVentes(lire, modifier, outils),
       listerVentes: async () => oui(lire().ventes),
       activerVente: async (id, active) =>
         modifier((base) => {
@@ -101,6 +100,7 @@ export function creerStockageDemo(casier: Casier | null): Stockage & { demo: Out
           return oui(null)
         }),
       remettreAZero: async () => {
+        await viderFichiers()
         ecrire(creerExemples())
         return oui(null)
       },
@@ -110,6 +110,9 @@ export function creerStockageDemo(casier: Casier | null): Stockage & { demo: Out
         libres: { lundi: 3, mardi: 3, jeudi: 1, vendredi: 3 },
       }),
       inventerScores: async () => modifier((base) => oui(inventerScores(base))),
+      exempleCommande: () => exempleCommande(lire()),
+      fausseListe: () => fausseListe(lire()),
+      boiteDEnvoi: async () => oui(lire().mails),
       enregistrementPossible: () => enregistre,
     },
   }

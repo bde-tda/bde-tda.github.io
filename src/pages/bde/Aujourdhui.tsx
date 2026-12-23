@@ -89,7 +89,13 @@ export function Aujourdhui() {
                 </section>
               )}
               <Alertes liste={r.alertes} avecNom />
-              {r.aSaisir.length + r.aValider.length + r.alertes.length === 0 && <p className="statut">Tout est à jour.</p>}
+              {r.ventes.length > 0 && (
+                <section>
+                  <h2>Dans les ventes</h2>
+                  <ul className="lignes">{r.ventes.map((v) => <li key={v.venteId + v.texte} className="ligne-lien"><Link to={`/bde/ventes/${v.venteId}/${v.onglet}`}>{v.texte}</Link><span>{v.nom}</span></li>)}</ul>
+                </section>
+              )}
+              {r.aSaisir.length + r.aValider.length + r.alertes.length + r.ventes.length === 0 && <p className="statut">Tout est à jour.</p>}
             </>
           )
         }}

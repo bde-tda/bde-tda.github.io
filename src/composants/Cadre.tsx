@@ -71,7 +71,8 @@ export function Cadre() {
         </p>
         <p className="pied-mandat">BDE {reglages.nomBde}, mandat {reglages.mandat}</p>
       </footer>
-      <ScrollRestoration />
+      {/* Première page ouverte : sa clé est toujours « default », donc on prend l'adresse pour ne pas reprendre la position d'une autre page. */}
+      <ScrollRestoration getKey={(l) => (l.key === 'default' ? l.pathname : l.key)} />
     </div>
   )
 }

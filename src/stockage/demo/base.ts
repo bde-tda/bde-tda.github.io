@@ -1,4 +1,4 @@
-import type { Equipe, Inscription, Joueur, Jour, Match, Reglages, Tournoi, Vente } from '../../domaine/types.ts'
+import type { Commande, Equipe, Inscription, Joueur, Jour, ListeRecue, Mail, Match, NomMail, Paiement, Reglages, TexteMail, Tournoi, Vente } from '../../domaine/types.ts'
 
 /** De quoi annuler le dernier changement de calendrier. */
 export interface AncienCalendrier {
@@ -17,7 +17,17 @@ export interface BaseDemo {
   matchs: Match[]
   anciens: Record<string, AncienCalendrier>
   ventes: Vente[]
+  commandes: Commande[]
+  paiements: Paiement[]
+  /** Par vente. */
+  listes: Record<string, ListeRecue>
+  /** Seulement les mails que le BDE a réécrits. */
+  textes: Record<string, Partial<Record<NomMail, TexteMail>>>
+  mails: Mail[]
+  bilans: Record<string, { le: Jour; commandes: number; articles: number; paye: number }>
+  /** Les réservations faites pendant la démo : la fausse liste fait comme si leur famille avait payé. */
+  enDirect: string[]
 }
 
 /** À augmenter dès que les exemples ou la forme des données changent : les exemples sont alors rechargés. */
-export const VERSION = 4
+export const VERSION = 5

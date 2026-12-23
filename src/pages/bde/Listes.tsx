@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { NOMS_ETATS } from '../../composants/CarteTournoi.tsx'
 import { Chantier, Lu, Titre } from '../../composants/Communs.tsx'
-import { etatTournoi } from '../../domaine/etats.ts'
+import { etatTournoi, prixLisible } from '../../domaine/etats.ts'
 import { useLecture, useSite } from '../../site.tsx'
 import { stockage } from '../../stockage/index.ts'
 import { InterrupteursVentes } from './Interrupteurs.tsx'
@@ -30,10 +30,25 @@ export function TournoisBde() {
   )
 }
 
-export const VentesBde = () => (
-  <>
-    <Titre onglet="Ventes, espace BDE">Ventes</Titre>
-    <InterrupteursVentes />
-    <Chantier etape={4}>Les commandes, la liste de la comptable et la distribution se géreront ici. La création d'événements arrive à l'étape 5.</Chantier>
-  </>
-)
+export function VentesBde() {
+  const pulls = useLecture('vente-bde:pulls', () => stockage.bde.ventes.lire('pulls'))
+  return (
+    <>
+      <Titre onglet="Ventes, espace BDE">Ventes</Titre>
+      <Lu de={pulls}>
+        {(d) => (
+          <section className="priorite">
+            <h2>{d.vente.nom}</h2>
+            <p>{d.resume.commandes} commandes, {prixLisible(d.resume.paye)} payés sur {prixLisible(d.resume.attendu)}.</p>
+            <Link className="bouton" to={`/bde/ventes/${d.vente.id}`}>Gérer les pulls</Link>
+          </section>
+        )}
+      </Lu>
+      <section>
+        <h2>Montrer ou couper</h2>
+        <InterrupteursVentes />
+      </section>
+      <Chantier etape={5}>La création d'événements, les petits mots et les étiquettes se géreront ici.</Chantier>
+    </>
+  )
+}

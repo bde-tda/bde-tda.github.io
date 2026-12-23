@@ -79,9 +79,9 @@ export function Copier({ texte, nom = 'Copier' }: { texte: string; nom?: string 
 }
 
 /** Un bouton qui demande une confirmation, sans fenêtre du navigateur. */
-export function Confirmer({ nom, question, oui, faire }: { nom: string; question: string; oui: string; faire: () => void }) {
+export function Confirmer({ nom, question, oui, faire, principal = false }: { nom: string; question: string; oui: string; faire: () => void; principal?: boolean }) {
   const [ouvert, setOuvert] = useState(false)
-  if (!ouvert) return <button type="button" className="bouton second" onClick={() => setOuvert(true)}>{nom}</button>
+  if (!ouvert) return <button type="button" className={principal ? 'bouton' : 'bouton second'} onClick={() => setOuvert(true)}>{nom}</button>
   return (
     <div className="confirmer">
       <p>{question}</p>

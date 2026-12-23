@@ -463,7 +463,7 @@ export function tournoisPublics(lire: Lire, modifier: Modifier): Stockage['tourn
   }
 }
 
-export function resumeBde(b: BaseDemo): ResumeBde {
+export function resumeBde(b: BaseDemo): Omit<ResumeBde, 'ventes'> {
   if (!b.reglages.parties.tournois) return { aSaisir: [], duJour: [], aValider: [], alertes: [] }
   const matchs = matchsPublics(b).filter((m) => !m.sansJouer)
   return {

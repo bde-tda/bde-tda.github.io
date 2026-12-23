@@ -61,8 +61,8 @@ describe('états', () => {
   })
   it('un prix vide ne s’affiche pas 0 €', () => {
     expect(prixLisible(null)).toBe('Prix bientôt disponible')
-    expect(prixLisible(3500)).toBe('35 €')
-    expect(prixLisible(350)).toBe('3,50 €')
+    expect(prixLisible(3500)).toBe('35\u00a0€')
+    expect(prixLisible(350)).toBe('3,50\u00a0€')
   })
 })
 

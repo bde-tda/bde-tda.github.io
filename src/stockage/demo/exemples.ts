@@ -2,6 +2,7 @@ import { REGLES } from '../../domaine/tournoi/capacite.ts'
 import { matchVide } from '../../domaine/tournoi/format.ts'
 import type { Buteur, Equipe, Inscription, Joueur, JoueurSaisi, Libre, Libres, Match, Source, Tour, Tournoi } from '../../domaine/types.ts'
 import { VERSION, type BaseDemo } from './base.ts'
+import { exemplesBoutique, PULL, SIMPLE } from './exemplesBoutique.ts'
 
 /*
  * Exemples de la démo. TOUT est inventé : équipes, élèves, classes, scores, prix.
@@ -159,26 +160,28 @@ export function creerExemples(): BaseDemo {
     anciens: {},
     ventes: [
       {
-        id: 'pulls', slug: 'pulls', genre: 'pulls', nom: 'Les pulls du lycée', couleur: 'lilas', motif: null, active: true,
+        id: 'pulls', slug: 'pulls', genre: 'pulls', lettres: 'P', nom: 'Les pulls du lycée', couleur: 'lilas', motif: null, active: true,
         texte: 'Tu choisis ta couleur et ta taille ici. Ta famille paie sur École Directe. Tu récupères ton pull au lycée.',
         debut: '2027-01-11', finVente: '2027-02-19', limitePaiement: '2027-02-19', livraison: null,
-        produits: [{ id: 'pull', nom: 'Pull du lycée', prix: 3500, paiement: 'ecole-directe', stockMax: null }],
+        explication: 'dans le porte-monnaie ouvert par le lycée (chemin exact à confirmer par la comptable)',
+        produits: [PULL],
       },
       {
-        id: 'saint-valentin', slug: 'saint-valentin-2027', genre: 'evenement', nom: 'Saint-Valentin', couleur: 'rose', motif: 'coeurs', active: false,
+        id: 'saint-valentin', slug: 'saint-valentin-2027', genre: 'evenement', lettres: 'SV', nom: 'Saint-Valentin', couleur: 'rose', motif: 'coeurs', active: false,
         texte: 'Fais livrer une rose ou des chocolats, avec ton petit mot. Anonyme ou signé, à toi de voir.',
-        debut: '2027-02-01', finVente: '2027-02-09', limitePaiement: '2027-02-11', livraison: '2027-02-15',
+        debut: '2027-02-01', finVente: '2027-02-09', limitePaiement: '2027-02-11', livraison: '2027-02-15', explication: 'au stand du BDE, de 11 h 50 à 13 h 40',
         produits: [
-          { id: 'rose', nom: 'Une rose', prix: 200, paiement: 'sur-place', stockMax: 150 },
-          { id: 'chocolats', nom: 'Une boîte de chocolats', prix: 300, paiement: 'sur-place', stockMax: 60 },
+          { ...SIMPLE, id: 'rose', nom: 'Une rose', prix: 200, paiement: 'sur-place', stockMax: 150 },
+          { ...SIMPLE, id: 'chocolats', nom: 'Une boîte de chocolats', prix: 300, paiement: 'sur-place', stockMax: 60 },
         ],
       },
       {
-        id: 'noel', slug: 'noel-2026', genre: 'evenement', nom: 'Noël', couleur: 'vert', motif: 'boules', active: true,
+        id: 'noel', slug: 'noel-2026', genre: 'evenement', lettres: 'NO', nom: 'Noël', couleur: 'vert', motif: 'boules', active: true,
         texte: 'Des chocolats livrés en classe avant les vacances.',
-        debut: '2026-11-30', finVente: '2026-12-11', limitePaiement: '2026-12-14', livraison: '2026-12-17',
-        produits: [{ id: 'chocolats-noel', nom: 'Une boîte de chocolats', prix: 300, paiement: 'sur-place', stockMax: 60 }],
+        debut: '2026-11-30', finVente: '2026-12-11', limitePaiement: '2026-12-14', livraison: '2026-12-17', explication: 'au stand du BDE, de 11 h 50 à 13 h 40',
+        produits: [{ ...SIMPLE, id: 'chocolats-noel', nom: 'Une boîte de chocolats', prix: 300, paiement: 'sur-place', stockMax: 60 }],
       },
     ],
+    ...exemplesBoutique(),
   }
 }

@@ -47,5 +47,5 @@ export function vainqueur(m: Match): 'a' | 'b' | null {
 export function prixLisible(c: Centimes | null): string {
   if (c === null) return 'Prix bientôt disponible'
   const euros = c % 100 === 0 ? String(c / 100) : (c / 100).toFixed(2).replace('.', ',')
-  return `${euros} €`
+  return `${euros}\u00a0€` // espace insécable : le prix ne se coupe pas en fin de ligne
 }

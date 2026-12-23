@@ -1,7 +1,9 @@
 import type { Changement, PlacePossible, Solution } from '../domaine/tournoi/calendrier.ts'
 import type { Ligne } from '../domaine/tournoi/classement.ts'
 import type { SaisieScore } from '../domaine/tournoi/statistiques.ts'
-import type { Dossier, Inscription, Jour, Match, Partie, Reglages, ReglesSport, Tournoi, Vente } from '../domaine/types.ts'
+import type { Resume, Remboursement } from '../domaine/boutique/commandes.ts'
+import type { Comparaison } from '../domaine/boutique/comparer.ts'
+import type { Commande, CommandeSaisie, Dossier, Inscription, Jour, LigneListe, Mail, Match, NomMail, Paiement, Partie, Produit, Reglages, ReglesSport, TexteMail, Tournoi, Vente } from '../domaine/types.ts'
 
 /*
  * Le contrat entre les pages et le stockage.
@@ -127,6 +129,72 @@ export interface ResumeBde {
   duJour: MatchAffiche[]
   aValider: { id: string; tournoiId: string; tournoiNom: string; nom: string }[]
   alertes: Alerte[]
+  /** Ce qui attend le BDE dans les ventes. */
+  ventes: { venteId: string; nom: string; texte: string; onglet: string }[]
+}
+
+/** Ce que voit un élève avec son lien personnel. Sa commande, et rien d'autre. */
+export interface MaCommande {
+  vente: Vente
+  commande: Pick<Commande, 'numero' | 'prenom' | 'mail' | 'taille' | 'couleur' | 'quantite' | 'etat' | 'raison' | 'veutAnnuler' | 'secret'>
+  produit: Produit
+  montant: number
+  reste: number
+  modifiable: boolean
+  /** Le dernier mail « Pull arrivé » : où et quand venir. */
+  retrait: string
+}
+
+export type ReglagesVente = Pick<Vente, 'nom' | 'texte' | 'debut' | 'finVente' | 'limitePaiement' | 'explication'> &
+  Pick<Produit, 'prix' | 'couleurs' | 'tailles' | 'quantiteMax' | 'guide' | 'photos' | 'modele3d'>
+
+export interface VenteBde {
+  vente: Vente
+  commandes: Commande[]
+  paiements: Paiement[]
+  resume: Resume
+  liste: { le: Jour; arreteeAu: Jour; lignes: LigneListe[] } | null
+  /** Vide tant qu'aucune liste n'a été importée. */
+  comparaison: Comparaison | null
+  remboursements: Remboursement[]
+  textes: Record<NomMail, TexteMail>
+  /** Ce qui reste quand les données personnelles sont effacées. */
+  bilan: { le: Jour; commandes: number; articles: number; paye: number } | null
+}
+
+export interface Envoi { envoyes: number; sansAdresse: number }
+
+export interface GestionVentes {
+  lire(id: string): Promise<Reponse<VenteBde>>
+  regler(id: string, r: ReglagesVente): Promise<Reponse<null>>
+  ecrireMail(id: string, modele: NomMail, t: TexteMail | null): Promise<Reponse<null>>
+  /** Photo ou modèle 3D. Renvoie son numéro. */
+  ajouterFichier(f: Blob): Promise<Reponse<string>>
+
+  /** `pour` : la personne de la liste qui a payé sans réserver. */
+  ajouterCommande(id: string, s: CommandeSaisie, pour?: string): Promise<Reponse<string>>
+  noter(commande: string, note: string): Promise<Reponse<null>>
+  payerALaMain(commande: string, note: string): Promise<Reponse<null>>
+  reculer(commande: string): Promise<Reponse<null>>
+  annuler(commande: string, raison: string): Promise<Reponse<null>>
+  retablir(commande: string): Promise<Reponse<null>>
+  garder(commande: string): Promise<Reponse<null>>
+
+  importer(id: string, lignes: LigneListe[], o: { arreteeAu: Jour; complete: boolean }): Promise<Reponse<null>>
+  /** Passe en « payée » les cas sûrs choisis. Renvoie le nombre de commandes. */
+  validerSurs(id: string, cles: string[]): Promise<Reponse<number>>
+  /** `reponse` : une des réponses proposées par la comparaison. */
+  trancher(id: string, cle: string, reponse: string): Promise<Reponse<null>>
+  /** Relie une ligne de la liste à un élève choisi à la main. */
+  relier(id: string, cle: string, commande: string): Promise<Reponse<null>>
+
+  envoyer(id: string, modele: 'relance' | 'paiement', commandes: string[]): Promise<Reponse<Envoi>>
+  annulerImpayees(id: string, confirme: boolean): Promise<Reponse<number>>
+  commanderAuFournisseur(id: string): Promise<Reponse<number>>
+  arriver(id: string, o: { lieu: string; quand: string }): Promise<Reponse<Envoi>>
+  remettre(commande: string): Promise<Reponse<null>>
+  rembourser(id: string): Promise<Reponse<null>>
+  effacerDonnees(id: string): Promise<Reponse<null>>
 }
 
 export interface GestionTournois {
@@ -186,10 +254,19 @@ export interface Stockage {
     /** Seulement ce qu'un élève peut voir aujourd'hui. */
     listerVisibles(): Promise<Reponse<Vente[]>>
     lire(slug: string): Promise<Reponse<Vente>>
+    /** `piege` : un champ invisible, pour les robots. Renvoie la commande et son lien secret. */
+    reserver(slug: string, s: CommandeSaisie, piege: string): Promise<Reponse<{ secret: string; numero: string }>>
+    ouvrirCommande(secret: string): Promise<Reponse<MaCommande>>
+    modifierCommande(secret: string, taille: string, couleur: string): Promise<Reponse<null>>
+    /** Si la famille a déjà payé, rien n'est annulé : le BDE reçoit la demande. */
+    annulerCommande(secret: string, dejaPaye: boolean): Promise<Reponse<null>>
+    /** L'adresse d'une photo ou d'un modèle 3D. */
+    adresseFichier(id: string): Promise<string | null>
   }
   bde: {
     resume(): Promise<Reponse<ResumeBde>>
     tournois: GestionTournois
+    ventes: GestionVentes
     listerVentes(): Promise<Reponse<Vente[]>>
     activerVente(id: string, active: boolean): Promise<Reponse<null>>
   }
@@ -205,6 +282,12 @@ export interface OutilsDemo {
   exempleDossier(t: Tournoi): Dossier
   /** Joue au hasard les matchs passés ou du jour qui n'ont pas de score. Renvoie leur nombre. */
   inventerScores(): Promise<Reponse<number>>
+  /** Une commande inventée, pour essayer sans vrais noms. */
+  exempleCommande(): Pick<CommandeSaisie, 'prenom' | 'nom' | 'classe' | 'mail'>
+  /** Une fausse liste de la comptable (CSV). Elle contient aussi les réservations faites pendant la démo. */
+  fausseListe(): string
+  /** Les mails qui seraient partis, du plus récent au plus ancien. */
+  boiteDEnvoi(): Promise<Reponse<Mail[]>>
   /** Faux si le navigateur refuse d'enregistrer : tout disparaîtra à la fermeture. */
   enregistrementPossible(): boolean
 }
