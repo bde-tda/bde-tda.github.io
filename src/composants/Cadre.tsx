@@ -1,0 +1,76 @@
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
+import { useSite } from '../site.tsx'
+import { outilsDemo } from '../stockage/index.ts'
+import { BandeauDemo } from './BandeauDemo.tsx'
+import { Galerie, Icone, PetitTrefle, type NomIcone } from './Motifs.tsx'
+
+export const Logo = ({ taille }: { taille: number }) => (
+  <img src={`${import.meta.env.BASE_URL}img/logo-${taille > 88 ? 512 : 176}.webp`} width={taille} height={taille} alt="" />
+)
+
+interface Lien {
+  vers: string
+  texte: string
+  icone: NomIcone
+  exact?: boolean
+  /** Autres adresses qui allument cet onglet. */
+  aussi?: string[]
+}
+
+export function Menu({ liens, nom }: { liens: Lien[]; nom: string }) {
+  const { pathname } = useLocation()
+  return (
+    <nav className="menu" aria-label={nom}>
+      {liens.map((l) => (
+        <NavLink
+          key={l.vers} to={l.vers} end={l.exact ?? false}
+          className={({ isActive }) => (isActive || l.aussi?.some((a) => pathname.startsWith(a)) ? 'active' : undefined)}
+        >
+          <Icone nom={l.icone} />
+          <span>{l.texte}</span>
+          <PetitTrefle />
+        </NavLink>
+      ))}
+    </nav>
+  )
+}
+
+export function Cadre() {
+  const { reglages, ventes } = useSite()
+  const { tournois } = reglages.parties
+  // Une partie coupée disparaît du menu. La Boutique n'existe que s'il y a quelque chose à voir.
+  const liens: Lien[] = [
+    { vers: '/', texte: 'Accueil', icone: 'accueil' as const, exact: true },
+    ...(tournois ? [{ vers: '/matchs', texte: 'Matchs', icone: 'matchs' as const }, { vers: '/tournois', texte: 'Tournois', icone: 'tournois' as const }] : []),
+    ...(ventes.length > 0 ? [{ vers: '/boutique', texte: 'Boutique', icone: 'boutique' as const, aussi: ['/pulls', '/vente'] }] : []),
+  ]
+  return (
+    <div className="site">
+      <a className="evitement" href="#contenu">Aller au contenu</a>
+      <BandeauDemo />
+      <header className="entete">
+        <div className="entete-rang">
+          <Link to="/" className="marque" aria-label={`BDE ${reglages.nomBde}, accueil`}>
+            <Logo taille={64} />
+            <span>BDE {reglages.nomBde}</span>
+          </Link>
+          <Menu liens={liens} nom="Menu du site" />
+        </div>
+        <Galerie className="entete-arcs" hauteur={16} />
+      </header>
+      <main id="contenu" tabIndex={-1}>
+        <Outlet />
+      </main>
+      <footer className="pied">
+        <Galerie hauteur={26} />
+        <p><strong>Où nous trouver</strong><br />{reglages.ouNousTrouver}</p>
+        <p className="pied-liens">
+          <Link to="/donnees">Mentions légales et données</Link>
+          {outilsDemo && <Link to="/bde">Voir l'espace BDE (démo)</Link>}
+        </p>
+        <p className="pied-mandat">BDE {reglages.nomBde}, mandat {reglages.mandat}</p>
+      </footer>
+      <ScrollRestoration />
+    </div>
+  )
+}
