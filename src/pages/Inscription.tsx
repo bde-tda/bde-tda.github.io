@@ -54,7 +54,7 @@ function Formulaire({ c: { tournoi: t, equipes } }: { c: TournoiComplet }) {
         <>
           {outilsDemo && (
             <div className="note-demo">
-              <p>C'est une démo : n'écris pas de vrais noms.</p>
+              <p>C'est une démo&nbsp;: n'écris pas de vrais noms.</p>
               <button type="button" className="bouton second" onClick={() => changer(outilsDemo!.exempleDossier(t))}>Remplir avec un exemple</button>
             </div>
           )}
@@ -101,7 +101,7 @@ export function Inscription() {
         return (
           <>
             <p className="retour"><Link to={`/tournois/${slug}`}>{c.tournoi.nom}</Link></p>
-            <Titre onglet={`Inscription, ${c.tournoi.nom}`}>Inscrire mon équipe</Titre>
+            <Titre onglet={`Inscription, ${c.tournoi.nom}`}>Inscrire <em>mon équipe</em></Titre>
             {ouvert ? <Formulaire c={c} /> : (
               <Vide titre={etat === 'complet' ? `Les ${c.tournoi.placesMax} places sont prises.` : 'Les inscriptions sont closes.'}>
                 <p>{etat === 'complet' ? "Une place peut se libérer. Ce que tu as écrit est gardé sur ton téléphone. Passe voir le BDE." : 'Passe voir le BDE si tu as une question.'}</p>

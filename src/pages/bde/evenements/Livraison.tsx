@@ -15,7 +15,7 @@ const articles = (l: Commande[]) => l.reduce((n, c) => n + c.quantite, 0)
 /** « rouge, taille S : 3 », pour acheter la bonne quantité de chaque. */
 function Details({ l }: { l: Commande[] }) {
   const sortes = [...new Set(l.map(optionsDe))].filter(Boolean)
-  return sortes.length === 0 ? null : <small>{sortes.map((s) => `${s} : ${articles(l.filter((c) => optionsDe(c) === s))}`).join(' ; ')}</small>
+  return sortes.length === 0 ? null : <small>{sortes.map((s) => `${s}\u00a0: ${articles(l.filter((c) => optionsDe(c) === s))}`).join('\u00a0; ')}</small>
 }
 
 export function Livraison({ d }: { d: VenteBde }) {
@@ -64,7 +64,7 @@ export function Livraison({ d }: { d: VenteBde }) {
       {lignes.length > 0 && (
         <section>
           <h2>Livrer</h2>
-          <p><b>{livres} livré{s(livres)} sur {lignes.length}.</b>{v.livraison && ` Livraison prévue : ${jourLong(v.livraison)}.`}</p>
+          <p><b>{livres} livré{s(livres)} sur {lignes.length}.</b>{v.livraison && ` Livraison prévue\u00a0: ${jourLong(v.livraison)}.`}</p>
           {classes.map((classe) => {
             const siennes = lignes.filter((l) => l.classe === classe)
             const reste = siennes.filter((l) => !livre(l.id))
@@ -75,15 +75,15 @@ export function Livraison({ d }: { d: VenteBde }) {
                   {siennes.map((l) => (
                     <li key={l.id}>
                       <span><b>{l.prenom} {l.initiale}.</b><small>étiquette {l.numero}, {l.quoi}</small></span>
-                      {livre(l.id) ? <span className="pastille remise">Livré</span> : <button type="button" className="bouton" disabled={occupe} aria-label={`${l.prenom} ${l.initiale}. : livré`} onClick={() => void lancer(() => e.livrer([l.id]))}>Livré</button>}
+                      {livre(l.id) ? <span className="pastille remise">Livré</span> : <button type="button" className="bouton" disabled={occupe} aria-label={`${l.prenom} ${l.initiale}.\u00a0: livré`} onClick={() => void lancer(() => e.livrer([l.id]))}>Livré</button>}
                     </li>
                   ))}
                 </ul>
-                {reste.length > 1 && <div className="suite"><Confirmer nom={`Toute la classe ${classe} est livrée`} question={`${reste.length} paquets passent en « livré ».`} oui="Oui, tout est livré" faire={() => void lancer(() => e.livrer(reste.map((l) => l.id)), (n) => dire(`${n} paquets livrés en ${classe}.`))} /></div>}
+                {reste.length > 1 && <div className="suite"><Confirmer nom={`Toute la classe ${classe} est livrée`} question={`${reste.length} paquets passent en «\u00a0livré\u00a0».`} oui="Oui, tout est livré" faire={() => void lancer(() => e.livrer(reste.map((l) => l.id)), (n) => dire(`${n} paquets livrés en ${classe}.`))} /></div>}
               </div>
             )
           })}
-          <p className="lieu">Une erreur ? Ouvre la commande dans « Commandes », puis « Revenir un cran en arrière ».</p>
+          <p className="lieu">Une erreur&nbsp;? Ouvre la commande dans «&nbsp;Commandes&nbsp;», puis «&nbsp;Revenir un cran en arrière&nbsp;».</p>
         </section>
       )}
     </>

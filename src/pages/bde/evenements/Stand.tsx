@@ -30,7 +30,7 @@ function Acheteur({ d, siennes, fini }: { d: VenteBde; siennes: Commande[]; fini
       <b>{qui.prenom} {qui.nom}, {qui.classe}</b>
       {aPayer.map((c) => <Case key={c.id} coche={!retirees.includes(c.id)} changer={(v) => setRetirees(v ? retirees.filter((x) => x !== c.id) : [...retirees, c.id])}>{texte(c)} : <b>{prixLisible(resteAPayer(c, d.paiements))}</b></Case>)}
       {siennes.filter((c) => !aPayer.includes(c)).map((c) => <small key={c.id}>{texte(c)} : {nomEtat(c.etat, 'evenement').toLowerCase()}</small>)}
-      {cochees.some((c) => c.pour?.signe) && <p className="lieu">Une carte est signée « {signature(qui)} ». Demande son nom à la personne : c'est bien elle ?</p>}
+      {cochees.some((c) => c.pour?.signe) && <p className="lieu">Une carte est signée «&nbsp;{signature(qui)} ». Demande son nom à la personne&nbsp;: c'est bien elle&nbsp;?</p>}
       <Probleme>{erreur}</Probleme>
       {cochees.length > 0 && (
         <>
@@ -64,9 +64,9 @@ export function Stand({ d }: { d: VenteBde }) {
   return (
     <>
       <section className="priorite">
-        <h2>Qui paie ?</h2>
+        <h2>Qui paie&nbsp;?</h2>
         <Champ nom="Nom ou numéro">{(id) => <input id={id} type="search" value={cherche} autoComplete="off" placeholder={`Camille, ou ${v.lettres}-010`} onChange={(x) => { setCherche(x.target.value); setFait(null) }} />}</Champ>
-        <p className="lieu">Prends d'abord l'argent, ou attends que le TPE dise « accepté ». Appuie ensuite.</p>
+        <p className="lieu">Prends d'abord l'argent, ou attends que le TPE dise «&nbsp;accepté&nbsp;». Appuie ensuite.</p>
       </section>
       {fait && (
         <div className="statut fait" role="status">
@@ -76,7 +76,7 @@ export function Stand({ d }: { d: VenteBde }) {
       )}
       <p role="status" className={message && !fait ? 'statut' : 'sans-alerte'}>{message}</p>
       <Probleme>{erreur}</Probleme>
-      {mots.length > 0 && (cles.length === 0 ? <p className="statut">Personne à ce nom. Pas encore réservé ? Ajoute la commande dans « Commandes ».</p> : (
+      {mots.length > 0 && (cles.length === 0 ? <p className="statut">Personne à ce nom. Pas encore réservé&nbsp;? Ajoute la commande dans «&nbsp;Commandes&nbsp;».</p> : (
         <ul className="lignes">{cles.map((k) => <Acheteur key={k} d={d} siennes={commandes.filter((c) => cleEleve(c) === k && c.etat !== 'annulee')} fini={(f) => { setCherche(''); dire(''); setFait(f) }} />)}</ul>
       ))}
 
@@ -103,13 +103,13 @@ export function Stand({ d }: { d: VenteBde }) {
             <ul className="lignes serrees">{impayees.map((c) => <li key={c.id}><b>{c.prenom} {c.nom}, {c.classe}</b><small>{c.numero}, {prixLisible(montantDe(c))}{c.relanceLe && `, relancé le ${jourLong(c.relanceLe)}`}</small></li>)}</ul>
             <div className="pile suite">
               {!passee && (aRelancer.length > 0
-                ? <Confirmer nom={`Envoyer un rappel (${aRelancer.length})`} question={`${aRelancer.length} mail${aRelancer.length > 1 ? 's partent' : ' part'} : combien payer, où, et avant quand.`} oui="Envoyer" faire={() => void lancer(() => stockage.bde.ventes.envoyer(v.id, 'relance', aRelancer.map((c) => c.id)), (r) => dire(`${r.envoyes} rappel${r.envoyes > 1 ? 's envoyés' : ' envoyé'}.`))} />
+                ? <Confirmer nom={`Envoyer un rappel (${aRelancer.length})`} question={`${aRelancer.length} mail${aRelancer.length > 1 ? 's partent' : ' part'}\u00a0: combien payer, où, et avant quand.`} oui="Envoyer" faire={() => void lancer(() => stockage.bde.ventes.envoyer(v.id, 'relance', aRelancer.map((c) => c.id)), (r) => dire(`${r.envoyes} rappel${r.envoyes > 1 ? 's envoyés' : ' envoyé'}.`))} />
                 : <p className="lieu">Rappel envoyé. Attends 3 jours avant le suivant.</p>)}
               {passee && <Confirmer nom={`Annuler les impayées (${impayees.length})`} question="Chaque élève reçoit un mail. Tu peux encore rétablir une commande après." oui="Annuler les impayées" faire={() => void lancer(() => stockage.bde.ventes.annulerImpayees(v.id, false), (n) => dire(`${n} commande${n > 1 ? 's annulées' : ' annulée'}.`))} />}
             </div>
           </>
         )}
-        {!passee && <p className="lieu">Dernier jour pour payer : {jourLong(v.limitePaiement)}. Le site n'annule jamais rien tout seul.</p>}
+        {!passee && <p className="lieu">Dernier jour pour payer&nbsp;: {jourLong(v.limitePaiement)}. Le site n'annule jamais rien tout seul.</p>}
       </section>
     </>
   )

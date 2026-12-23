@@ -105,7 +105,7 @@ function Ecran({ f }: { f: FeuilleMatch }) {
     if (retirer) setRetirer(false)
   }
   const touche = (c: Cote, cle: string, nom: string) => (
-    <button key={cle} type="button" className={d.buts[c][cle] ? 'marque-but' : undefined} onClick={() => toucher(c, cle)} aria-label={`${retirer ? 'Retirer un but' : 'Un but'} : ${nom}, ${c === 'a' ? m.nomA : m.nomB}`}>
+    <button key={cle} type="button" className={d.buts[c][cle] ? 'marque-but' : undefined} onClick={() => toucher(c, cle)} aria-label={`${retirer ? 'Retirer un but' : 'Un but'}\u00a0: ${nom}, ${c === 'a' ? m.nomA : m.nomB}`}>
       <span>{nom}</span>{(d.buts[c][cle] ?? 0) > 0 && <b>{d.buts[c][cle]}</b>}
     </button>
   )
@@ -155,7 +155,7 @@ function Ecran({ f }: { f: FeuilleMatch }) {
       )}
       {avecTab && (
         <div className="tab">
-          <p><b>Égalité.</b> Qui gagne aux tirs au but ?</p>
+          <p><b>Égalité.</b> Qui gagne aux tirs au but&nbsp;?</p>
           <Nombre nom={m.nomA} valeur={d.tab?.a ?? 0} max={30} changer={(n) => changer({ ...d, tab: { a: n, b: d.tab?.b ?? 0 } })} />
           <Nombre nom={m.nomB} valeur={d.tab?.b ?? 0} max={30} changer={(n) => changer({ ...d, tab: { a: d.tab?.a ?? 0, b: n } })} />
         </div>
@@ -170,7 +170,7 @@ function Ecran({ f }: { f: FeuilleMatch }) {
         <div className="pile">
           {COTES.map((c) => <Confirmer key={c} nom={`${c === 'a' ? m.nomA : m.nomB} est absent`} question={`${c === 'a' ? m.nomA : m.nomB} perd ${m.regles.forfait} à 0 par forfait.`} oui="Valider le forfait" faire={() => envoyer({ ...saisie(d, false), buteurs: [], forfait: c }, 'verifier')} />)}
           <Confirmer nom="Les deux équipes sont absentes" question="Les deux équipes perdent ce match." oui="Valider le double forfait" faire={() => envoyer({ ...saisie(d, false), buteurs: [], forfait: 'double' }, 'verifier')} />
-          {m.score ? <Confirmer nom="Effacer ce score" question="Le match redevient « à jouer »." oui="Effacer le score" faire={() => envoyer(null, 'verifier')} /> : <Link className="bouton second" to={`/bde/match/${m.id}`}>Déplacer ou reporter ce match</Link>}
+          {m.score ? <Confirmer nom="Effacer ce score" question="Le match redevient «&nbsp;à jouer&nbsp;»." oui="Effacer le score" faire={() => envoyer(null, 'verifier')} /> : <Link className="bouton second" to={`/bde/match/${m.id}`}>Déplacer ou reporter ce match</Link>}
         </div>
       </details>
     </>

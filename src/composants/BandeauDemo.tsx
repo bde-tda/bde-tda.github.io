@@ -46,7 +46,7 @@ export function BandeauDemo() {
       <dialog ref={panneau} className="panneau" aria-labelledby="titre-demo" onClick={(e) => e.target === e.currentTarget && fermer()}>
         <div className="panneau-contenu">
           <h2 id="titre-demo">Outils de la démo</h2>
-          <p>Tout est inventé : équipes, scores, commandes. N'écris jamais de vrai nom ici.</p>
+          <p>Tout est inventé&nbsp;: équipes, scores, commandes. N'écris jamais de vrai nom ici.</p>
           <p>
             Tes changements restent sur cet appareil. <strong>Deux téléphones ne voient pas les mêmes changements</strong> : c'est normal dans la démo.
           </p>

@@ -41,9 +41,9 @@ export function Nombre({ nom, valeur, changer, min = 0, max = 99, unite = '', pa
     <div className="nombre">
       <span id={id}>{nom}</span>
       <div role="group" aria-labelledby={id}>
-        <button type="button" aria-label={`${nom} : moins`} disabled={valeur <= min} onClick={() => aller(valeur - pas)}>−</button>
+        <button type="button" aria-label={`${nom}\u00a0: moins`} disabled={valeur <= min} onClick={() => aller(valeur - pas)}>−</button>
         <output aria-live="polite">{valeur}{unite && <small> {unite}</small>}</output>
-        <button type="button" aria-label={`${nom} : plus`} disabled={valeur >= max} onClick={() => aller(valeur + pas)}>+</button>
+        <button type="button" aria-label={`${nom}\u00a0: plus`} disabled={valeur >= max} onClick={() => aller(valeur + pas)}>+</button>
       </div>
     </div>
   )

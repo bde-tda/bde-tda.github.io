@@ -24,7 +24,7 @@ export function TournoisBde() {
           )}
         </Lu>
       ) : (
-        <p className="alerte">Les tournois sont coupés : les élèves ne les voient pas. Tu peux les rallumer dans Réglages.</p>
+        <p className="alerte">Les tournois sont coupés&nbsp;: les élèves ne les voient pas. Tu peux les rallumer dans Réglages.</p>
       )}
       <Link className="bouton" to="/bde/tournois/nouveau">Créer un tournoi</Link>
     </>

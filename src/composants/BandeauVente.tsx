@@ -21,7 +21,7 @@ function CarteVente({ v }: { v: Vente }) {
   return (
     <li className={`carte-vente couleur-${v.couleur}`}>
       <span className="carte-image">
-        {image ? <img src={image} alt="" /> : pull ? <DessinPull teinte={pull.couleurs[0]?.teinte ?? '#6d28d9'} /> : <Motif motif={v.motif} />}
+        {image ? <img src={image} alt="" /> : pull ? <DessinPull teinte={pull.couleurs[0]?.teinte ?? '#6b2fb3'} /> : <Motif motif={v.motif} />}
       </span>
       <span className="carte-texte">
         <Link to={adresseVente(v)}>{v.nom}</Link>

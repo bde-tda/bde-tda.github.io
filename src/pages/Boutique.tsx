@@ -8,7 +8,7 @@ export function Boutique() {
   if (ventes.length === 0) return <Fermee />
   return (
     <>
-      <Titre onglet="Boutique">La boutique</Titre>
+      <Titre onglet="Boutique">La <em>boutique</em></Titre>
       <p className="chapeau">Tu réserves ici. Rien ne se paie sur ce site.</p>
       <CartesVentes ventes={ventes} />
     </>

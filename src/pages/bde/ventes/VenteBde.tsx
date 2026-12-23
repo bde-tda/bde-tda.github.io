@@ -53,7 +53,7 @@ export function VenteBde() {
           <p className="retour"><Link to="/bde/ventes">Ventes</Link></p>
           <Titre onglet={`${ONGLETS[choisi]}, ${d.vente.nom}`}>{d.vente.nom}</Titre>
           {d.vente.genre === 'evenement' && <EtatEvenement v={d.vente} />}
-          {d.vente.genre === 'pulls' && !reglages.parties.pulls && <p className="alerte">Les pulls sont coupés : les élèves ne les voient pas. Rien n'est perdu.</p>}
+          {d.vente.genre === 'pulls' && !reglages.parties.pulls && <p className="alerte">Les pulls sont coupés&nbsp;: les élèves ne les voient pas. Rien n'est perdu.</p>}
           <Onglets id={id} choisi={choisi} nom={d.vente.nom} liste={ongletsDe(d)} comptes={{ mots: aRelire(d).length }} />
           {choisi === 'commandes' && <Commandes d={d} />}
           {choisi === 'stand' && <Stand d={d} />}

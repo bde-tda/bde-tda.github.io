@@ -4,6 +4,7 @@ import { heureLisible, jourCourt, jourLong } from '../domaine/dates.ts'
 import { etatMatch, vainqueur } from '../domaine/etats.ts'
 import type { Cote } from '../domaine/types.ts'
 import { useSite } from '../site.tsx'
+import { Ecusson } from './Motifs.tsx'
 import type { MatchAffiche } from '../stockage/contrat.ts'
 
 interface Props {
@@ -20,7 +21,7 @@ function precisionDe(m: MatchAffiche, attendu: boolean): string {
   if (m.sansJouer) return `${m.idA ? m.nomA : m.idB ? m.nomB : 'Personne'} passe sans jouer`
   if (m.forfait === 'double') return 'Double forfait'
   if (m.forfait) return `Forfait de ${m.forfait === 'a' ? m.nomA : m.nomB}`
-  if (m.tirsAuBut) return `Tirs au but : ${m.tirsAuBut.a} à ${m.tirsAuBut.b}`
+  if (m.tirsAuBut) return `Tirs au but\u00a0: ${m.tirsAuBut.a} à ${m.tirsAuBut.b}`
   if (attendu) return 'Score bientôt en ligne'
   if (!m.score && !m.jour) return m.reporte ? 'Match reporté, nouvelle date bientôt' : 'Date à venir'
   return ''
@@ -35,6 +36,7 @@ export function LigneMatch({ match: m, avecTournoi = true, avecDate = false, ave
     const [id, nom, buteurs] = cote === 'a' ? [m.idA, m.nomA, m.buteursA] : [m.idB, m.nomB, m.buteursB]
     return (
       <div className={`equipe${gagnant === cote ? ' gagne' : gagnant ? ' perdu' : ''}${id ? '' : ' inconnue'}`}>
+        <Ecusson nom={id ? nom : null} />
         <span>
           {id && avecLiens ? <Link to={`/tournois/${m.tournoiSlug}/equipe/${id}`}>{nom}</Link> : nom}
           {buteurs.length > 0 && <small>{buteurs.join(', ')}</small>}

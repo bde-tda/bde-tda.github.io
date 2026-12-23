@@ -28,8 +28,8 @@ function lireProduit(saisi: ProduitSaisi): Produit | string {
   const { prixTexte, stockTexte, veutCouleur, taillesTexte, cle: _, ...p } = saisi
   const nom = p.nom.trim() || 'ce produit'
   const prix = prixTexte.trim() === '' ? null : lireMontant(prixTexte)
-  if (prixTexte.trim() !== '' && prix === null) return `Le prix de « ${nom} » n'est pas valable. Écris « 2 » ou « 2,50 ».`
-  if (stockTexte.trim() !== '' && !/^\d{1,5}$/.test(stockTexte.trim())) return `Le stock de « ${nom} » doit être un nombre.`
+  if (prixTexte.trim() !== '' && prix === null) return `Le prix de «\u00a0${nom}\u00a0» n'est pas valable. Écris «\u00a02\u00a0» ou «\u00a02,50\u00a0».`
+  if (stockTexte.trim() !== '' && !/^\d{1,5}$/.test(stockTexte.trim())) return `Le stock de «\u00a0${nom}\u00a0» doit être un nombre.`
   return { ...p, prix, stockMax: stockTexte.trim() === '' ? null : Number(stockTexte), couleurs: veutCouleur ? p.couleurs : [], tailles: taillesTexte.split(/[,;]/).map((t) => t.trim()).filter(Boolean) }
 }
 
@@ -44,7 +44,7 @@ function CarteProduit({ p, changer, retirer, dejaCommande }: { p: ProduitSaisi; 
         <Champ nom="Stock maximum">{(id) => <input id={id} inputMode="numeric" value={p.stockTexte} maxLength={5} placeholder="Sans limite" onChange={(x) => changer({ stockTexte: x.target.value })} />}</Champ>
       </div>
       <p className="lieu">Sans prix, on ne peut pas encore le réserver.{dejaCommande && ' Les commandes déjà faites gardent leur prix et leur mode de paiement.'}</p>
-      <Choix nom="Où se paie-t-il ?" valeur={p.paiement} options={[['sur-place', 'Au BDE'], ['ecole-directe', 'École Directe']]} changer={(paiement) => changer({ paiement })} />
+      <Choix nom="Où se paie-t-il&nbsp;?" valeur={p.paiement} options={[['sur-place', 'Au BDE'], ['ecole-directe', 'École Directe']]} changer={(paiement) => changer({ paiement })} />
       <Nombre nom="Maximum par réservation" valeur={p.quantiteMax} min={1} max={20} changer={(quantiteMax) => changer({ quantiteMax })} />
       <div>
         <p className="champ-nom">L'élève choisit aussi</p>
@@ -106,7 +106,7 @@ function Formulaire({ depart, bouton, envoyer, fini, dejaCommandes }: PropsFormu
       if (x.ok) changer({ image: x.valeur })
       else setErreur(x.message)
     } catch {
-      setErreur(`« ${f.name} » n'est pas une image lisible. Essaie en JPG ou PNG.`)
+      setErreur(`«\u00a0${f.name}\u00a0» n'est pas une image lisible. Essaie en JPG ou PNG.`)
     }
   }
   const dates = erreurDates(r) || avertirDates(r)
@@ -137,7 +137,7 @@ function Formulaire({ depart, bouton, envoyer, fini, dejaCommandes }: PropsFormu
       </div>
       {!r.image && <Choix nom="Dessin" valeur={r.motif ?? 'trefles'} options={MOTIFS} changer={(m) => changer({ motif: m === 'trefles' ? null : m })} />}
       {r.image ? <button type="button" className="bouton second" onClick={() => changer({ image: null })}>Retirer l'image</button> : <Champ nom="Image à la place du dessin (facultatif)" aide="Sans aucun élève dessus.">{(id) => <input id={id} type="file" accept="image/*" onChange={(x) => { void ajouterImage(x.target.files?.[0]); x.target.value = '' }} />}</Champ>}
-      {outilsDemo && r.image && <p className="note-demo">Démo : l'image reste sur cet appareil.</p>}
+      {outilsDemo && r.image && <p className="note-demo">Démo&nbsp;: l'image reste sur cet appareil.</p>}
 
       <h2>Les produits</h2>
       {produits.map((p, i) => (
@@ -149,8 +149,8 @@ function Formulaire({ depart, bouton, envoyer, fini, dejaCommandes }: PropsFormu
       {produits.length < 8 && <button type="button" className="bouton second" onClick={() => changerProduits([...produits, saisir(NOUVEAU)])}>Ajouter un produit</button>}
 
       <h2>Comment payer</h2>
-      {place && <Champ nom="Au BDE : où et quand" aide="Cette phrase va dans le mail et sur la page de l'élève.">{(id) => <textarea id={id} rows={2} value={r.explication} maxLength={200} placeholder="au stand du BDE, de 11 h 50 à 13 h 40" onChange={(x) => changer({ explication: x.target.value })} />}</Champ>}
-      {ecole && <Champ nom="Sur École Directe : le chemin" aide="La comptable te donne le chemin exact.">{(id) => <textarea id={id} rows={2} value={r.explicationEcole} maxLength={300} onChange={(x) => changer({ explicationEcole: x.target.value })} />}</Champ>}
+      {place && <Champ nom="Au BDE&nbsp;: où et quand" aide="Cette phrase va dans le mail et sur la page de l'élève.">{(id) => <textarea id={id} rows={2} value={r.explication} maxLength={200} placeholder="au stand du BDE, de 11 h 50 à 13 h 40" onChange={(x) => changer({ explication: x.target.value })} />}</Champ>}
+      {ecole && <Champ nom="Sur École Directe&nbsp;: le chemin" aide="La comptable te donne le chemin exact.">{(id) => <textarea id={id} rows={2} value={r.explicationEcole} maxLength={300} onChange={(x) => changer({ explicationEcole: x.target.value })} />}</Champ>}
 
       <div className="collant enregistrer">
         <Probleme>{erreur}</Probleme>
@@ -182,14 +182,14 @@ export function ReglagesEvenement({ d }: { d: VenteBde }) {
         <Probleme>{erreur}</Probleme>
         {vide ? (
           <>
-            <p>{d.bilan ? 'Les données des élèves sont effacées. Il reste les totaux.' : 'Aucune commande : tu peux supprimer cet événement.'}</p>
+            <p>{d.bilan ? 'Les données des élèves sont effacées. Il reste les totaux.' : 'Aucune commande\u00a0: tu peux supprimer cet événement.'}</p>
             <div className="suite"><Confirmer nom="Supprimer l'événement" question="C'est définitif. Pour seulement le cacher, coupe-le avec l'interrupteur en haut." oui="Supprimer pour toujours" faire={() => void lancer(() => e.supprimer(v.id), () => void aller('/bde/ventes', { replace: true }))} /></div>
           </>
         ) : (
           <>
             <p>Efface les noms, les adresses, les petits mots et les paiements. Il reste les totaux.</p>
             {aujourdhui > (v.livraison ?? v.limitePaiement)
-              ? <div className="suite"><Confirmer nom="Supprimer les données des élèves" question="C'est définitif : impossible de revenir en arrière. Les liens personnels ne marcheront plus." oui="Supprimer pour toujours" faire={() => void lancer(() => g.effacerDonnees(v.id))} /></div>
+              ? <div className="suite"><Confirmer nom="Supprimer les données des élèves" question="C'est définitif&nbsp;: impossible de revenir en arrière. Les liens personnels ne marcheront plus." oui="Supprimer pour toujours" faire={() => void lancer(() => g.effacerDonnees(v.id))} /></div>
               : <p className="lieu">Le bouton apparaîtra le lendemain de la livraison.</p>}
           </>
         )}
@@ -215,7 +215,7 @@ function Copie({ v }: { v: Vente }) {
       <Champ nom="Nom du nouvel événement">{(id) => <input id={id} value={nom} maxLength={40} placeholder="Pâques" onChange={(x) => setNom(x.target.value)} />}</Champ>
       <Champ nom="Jour de livraison">{(id) => <input id={id} type="date" value={livraison} min={aujourdhui} onChange={(x) => setLivraison(x.target.value)} />}</Champ>
       <Champ nom="Lettres des numéros de commande" aide={l ? `${l.toUpperCase()}-001, ${l.toUpperCase()}-002…` : 'Une à quatre lettres.'}>{(id) => <input id={id} className="court" value={l} maxLength={4} autoCapitalize="characters" onChange={(x) => setLettres(x.target.value)} />}</Champ>
-      {dates && <p className="statut">Il apparaît le <b>{jourLong(dates.debut)}</b>, disparaît après le <b>{jourLong(dates.finVente)}</b>, et se paie jusqu'au <b>{jourLong(dates.limitePaiement)}</b>. Les mêmes écarts que « {v.nom} ». Tout se change ensuite.</p>}
+      {dates && <p className="statut">Il apparaît le <b>{jourLong(dates.debut)}</b>, disparaît après le <b>{jourLong(dates.finVente)}</b>, et se paie jusqu'au <b>{jourLong(dates.limitePaiement)}</b>. Les mêmes écarts que «&nbsp;{v.nom} ». Tout se change ensuite.</p>}
       {dates && avertirDates(dates) && <p className="alerte">{avertirDates(dates)}</p>}
       <Probleme>{erreur}</Probleme>
       <button type="submit" className="bouton" disabled={occupe || !nom.trim() || !dates}>Créer la copie</button>
@@ -251,7 +251,7 @@ export function NouvelEvenement() {
                   {anciens.map((x) => <button key={x.id} type="button" aria-pressed={x.id === choisi} onClick={() => setChoisi(x.id)}>{x.nom}</button>)}
                   <button type="button" aria-pressed={choisi === 'vide'} onClick={() => setChoisi('vide')}>Une page vide</button>
                 </div>
-                <small>Le plus rapide : copier un ancien événement, puis changer ce qu'il faut.</small>
+                <small>Le plus rapide&nbsp;: copier un ancien événement, puis changer ce qu'il faut.</small>
               </div>
               {v && <Copie key={v.id} v={v} />}
               {choisi === 'vide' && <Formulaire depart={depart} bouton="Créer l'événement" envoyer={async (r) => { const x = await e.creer(r); if (x.ok) void aller(`/bde/ventes/${x.valeur}/commandes`, { replace: true }); return x }} fini={() => undefined} dejaCommandes={[]} />}

@@ -55,7 +55,7 @@ function Page({ d, liste }: { d: VenteBde; liste: boolean }) {
       <Titre onglet={`${titre}, ${d.vente.nom}`}>{titre}</Titre>
       <p>{d.vente.nom}{d.vente.livraison && `, ${jourLong(d.vente.livraison)}`}. {liste ? 'Une croix par paquet livré.' : 'Dix étiquettes par feuille A4. Imprime à 100 %, puis coupe sur les traits.'}</p>
       {!liste && nouvelles.length > 0 && nouvelles.length < toutes.length && <Choix nom="Imprimer" valeur={choix} options={[['nouvelles', `Les nouvelles (${nouvelles.length})`], ['toutes', `Toutes (${toutes.length})`]]} changer={setChoix} />}
-      {lignes.length === 0 ? <p className="statut">Aucune étiquette. Prépare-les d'abord dans « Livraison ».</p> : <button type="button" className="bouton" onClick={() => window.print()}>Imprimer</button>}
+      {lignes.length === 0 ? <p className="statut">Aucune étiquette. Prépare-les d'abord dans «&nbsp;Livraison&nbsp;».</p> : <button type="button" className="bouton" onClick={() => window.print()}>Imprimer</button>}
       {liste ? <Liste lignes={lignes} /> : <Etiquettes lignes={lignes} nom={d.vente.nom} />}
     </div>
   )

@@ -33,7 +33,7 @@ export function Envois() {
               <li key={m.id}>
                 <details open={i === 0}>
                   <summary><b>{m.objet}</b><small>{NOMS_MAILS[m.modele].nom}, {jourCourt(m.le)} à {m.heure.replace(':', ' h ')}</small></summary>
-                  <p className="mail-a">À : {m.a}</p>
+                  <p className="mail-a">À&nbsp;: {m.a}</p>
                   <CorpsMail m={m} />
                 </details>
               </li>

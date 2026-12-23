@@ -24,7 +24,7 @@ export function Alertes({ liste, avecNom = false }: { liste: Alerte[]; avecNom?:
             {avecNom && <small>{a.tournoiNom}</small>}
             <span>{a.texte}</span>
             {a.genre === 'tirage'
-              ? <button type="button" className="bouton second" onClick={() => void lancer(() => stockage.bde.tournois.tirerAuSort(a.tournoiId, a.cle), (ordre) => setTire(`Tirage au sort : ${ordre.join(', puis ')}.`))}>Tirer au sort</button>
+              ? <button type="button" className="bouton second" onClick={() => void lancer(() => stockage.bde.tournois.tirerAuSort(a.tournoiId, a.cle), (ordre) => setTire(`Tirage au sort\u00a0: ${ordre.join(', puis ')}.`))}>Tirer au sort</button>
               : <div className="actions"><Link className="bouton second" to={`/bde/match/${a.match}`}>Choisir une date</Link><Link className="bouton second" to={`/bde/tournois/${a.tournoiId}/calendrier`}>Tout replacer</Link></div>}
           </li>
         ))}

@@ -9,15 +9,15 @@ import { useSite } from '../site.tsx'
 const ECRANS = [
   { image: 'accueil', texte: "L'accueil dit tout de suite s'il y a match." },
   { image: 'arbre', texte: "L'arbre d'un tournoi, jusqu'au vainqueur." },
-  { image: 'pulls', texte: 'Le pull : couleur, taille, réservation.' },
+  { image: 'pulls', texte: 'Le pull\u00a0: couleur, taille, réservation.' },
 ]
 
 const DONNEES: [quoi: string, pourquoi: string, qui: string, quand: string][] = [
-  ['Joueurs : prénom, initiale du nom, classe', 'Former les équipes', "Tout le monde, après validation du BDE. Un élève peut refuser : le site écrit « Joueur 4 ».", '30 jours après la finale'],
+  ['Joueurs\u00a0: prénom, initiale du nom, classe', 'Former les équipes', "Tout le monde, après validation du BDE. Un élève peut refuser\u00a0: le site écrit «\u00a0Joueur 4\u00a0».", '30 jours après la finale'],
   ["Pauses du midi où l'équipe est libre", 'Placer les matchs', 'Le BDE', '30 jours après la finale'],
-  ['Réservation : nom, prénom, classe, adresse mail', 'Préparer la commande et prévenir la famille', "Le BDE, et l'élève avec son lien personnel", '30 jours après la distribution'],
+  ['Réservation\u00a0: nom, prénom, classe, adresse mail', 'Préparer la commande et prévenir la famille', "Le BDE, et l'élève avec son lien personnel", '30 jours après la distribution'],
   ['Personne qui reçoit une rose (prénom, initiale, classe) et petit mot', 'Livrer en classe', 'Le BDE, qui relit chaque mot', '7 jours après la livraison'],
-  ['Liste des paiements de la comptable : nom, classe, montant', 'Savoir qui a payé son pull', 'Le BDE', '30 jours après la distribution'],
+  ['Liste des paiements de la comptable\u00a0: nom, classe, montant', 'Savoir qui a payé son pull', 'Le BDE', '30 jours après la distribution'],
 ]
 
 const Coche = ({ children }: { children: ReactNode }) => <span className="coche"><i aria-hidden="true" />{children}</span>
@@ -30,12 +30,12 @@ function Question({ titre, children }: { titre: string; children: ReactNode }) {
 export function Presentation() {
   const { reglages } = useSite()
   const [lycee, setLycee] = useState('')
-  const pour = lycee.trim() && `Pour : ${lycee.trim()}`
+  const pour = lycee.trim() && `Pour\u00a0: ${lycee.trim()}`
   return (
     <div className="papier dossier">
       <Titre onglet="Présentation pour le lycée">Présentation pour le lycée</Titre>
       <div className="dossier-outils">
-        <p>Trois feuilles : ce que fait le site, les données et le coût, puis la réponse du lycée.</p>
+        <p>Trois feuilles&nbsp;: ce que fait le site, les données et le coût, puis la réponse du lycée.</p>
         <Champ nom="Nom du lycée (facultatif)" aide="Il s'ajoute sur le papier. Il n'est ni enregistré, ni envoyé.">{(id) => <input id={id} value={lycee} maxLength={60} autoComplete="off" onChange={(e) => setLycee(e.target.value)} />}</Champ>
         <button type="button" className="bouton" onClick={() => window.print()}>Imprimer les 3 feuilles</button>
       </div>
@@ -45,7 +45,7 @@ export function Presentation() {
           <Logo taille={88} />
           <div><h2>Le site du BDE {reglages.nomBde}</h2><p>Mandat {reglages.mandat}. {pour}</p></div>
         </header>
-        <p className="page-intro">Le BDE propose un site pour organiser les tournois du midi et préparer ses ventes. Une démonstration est prête : <b>tous les élèves, toutes les équipes et toutes les commandes y sont inventés.</b> Le vrai site n'ouvrira qu'avec l'accord du lycée.</p>
+        <p className="page-intro">Le BDE propose un site pour organiser les tournois du midi et préparer ses ventes. Une démonstration est prête&nbsp;: <b>tous les élèves, toutes les équipes et toutes les commandes y sont inventés.</b> Le vrai site n'ouvrira qu'avec l'accord du lycée.</p>
         <ul className="ecrans">
           {ECRANS.map((e) => <li key={e.image}><img src={`${import.meta.env.BASE_URL}img/presentation/${e.image}.webp`} width={360} height={640} alt="" /><p>{e.texte}</p></li>)}
         </ul>
@@ -93,22 +93,22 @@ export function Presentation() {
             <tr><th scope="row">Le vrai site, si le BDE achète une adresse</th><td>environ 6 € la première année, puis 8 à 10 € par an</td></tr>
           </tbody>
         </table>
-        <p>Prix relevés le 23 décembre 2026, à vérifier avant tout achat. Le site utilise les offres gratuites de trois services : GitHub (les pages), Supabase (les données, dans l'Union européenne) et Brevo (les mails).</p>
+        <p>Prix relevés le 23 décembre 2026, à vérifier avant tout achat. Le site utilise les offres gratuites de trois services&nbsp;: GitHub (les pages), Supabase (les données, dans l'Union européenne) et Brevo (les mails).</p>
       </article>
 
       <article className="page-a4">
         <h2>La réponse du lycée</h2>
         <p>À cocher pendant le rendez-vous, ou à nous rendre plus tard.</p>
         <ol className="questions">
-          <Question titre="Quelles parties acceptez-vous ?"><Coche>Les tournois</Coche><Coche>Les pulls</Coche><Coche>Les événements</Coche><Coche>Aucune pour l'instant</Coche></Question>
-          <Question titre="Le prénom, l'initiale et la classe des joueurs peuvent-ils être visibles sur internet ?"><Coche>Oui</Coche><Coche>Non, seulement les noms d'équipes</Coche></Question>
-          <Question titre="Une ou deux personnes du BDE peuvent-elles utiliser un téléphone au bord du terrain, pour noter le score ?"><Coche>Oui</Coche><Coche>Non, une feuille imprimée</Coche></Question>
-          <Question titre="Le terrain est-il libre à midi ?"><Trait nom="Jours" /><Trait nom="Qui surveille" /></Question>
-          <Question titre="Les durées avant effacement vous conviennent-elles ?"><Coche>Oui</Coche><Trait nom="À changer" /></Question>
-          <Question titre="Acceptez-vous les envois anonymes, relus un par un par le BDE ?"><Coche>Oui</Coche><Coche>Non, tout est signé</Coche><Trait nom="Qui prévenir si un mot est blessant" /></Question>
-          <Question titre="Qui est officiellement responsable du site et de ses données ?"><Trait nom="Nom et fonction" /></Question>
-          <Question titre="Quel adulte peut ouvrir les comptes du vrai site (données et mails) ?"><Trait nom="Nom" /></Question>
-          <Question titre="Le lycée peut-il prêter une adresse internet pour le site et ses mails ?"><Coche>Oui</Coche><Coche>Non</Coche></Question>
+          <Question titre="Quelles parties acceptez-vous&nbsp;?"><Coche>Les tournois</Coche><Coche>Les pulls</Coche><Coche>Les événements</Coche><Coche>Aucune pour l'instant</Coche></Question>
+          <Question titre="Le prénom, l'initiale et la classe des joueurs peuvent-ils être visibles sur internet&nbsp;?"><Coche>Oui</Coche><Coche>Non, seulement les noms d'équipes</Coche></Question>
+          <Question titre="Une ou deux personnes du BDE peuvent-elles utiliser un téléphone au bord du terrain, pour noter le score&nbsp;?"><Coche>Oui</Coche><Coche>Non, une feuille imprimée</Coche></Question>
+          <Question titre="Le terrain est-il libre à midi&nbsp;?"><Trait nom="Jours" /><Trait nom="Qui surveille" /></Question>
+          <Question titre="Les durées avant effacement vous conviennent-elles&nbsp;?"><Coche>Oui</Coche><Trait nom="À changer" /></Question>
+          <Question titre="Acceptez-vous les envois anonymes, relus un par un par le BDE&nbsp;?"><Coche>Oui</Coche><Coche>Non, tout est signé</Coche><Trait nom="Qui prévenir si un mot est blessant" /></Question>
+          <Question titre="Qui est officiellement responsable du site et de ses données&nbsp;?"><Trait nom="Nom et fonction" /></Question>
+          <Question titre="Quel adulte peut ouvrir les comptes du vrai site (données et mails)&nbsp;?"><Trait nom="Nom" /></Question>
+          <Question titre="Le lycée peut-il prêter une adresse internet pour le site et ses mails&nbsp;?"><Coche>Oui</Coche><Coche>Non</Coche></Question>
         </ol>
         <p><b>Remarques</b></p>
         <div className="lignes-vides" aria-hidden="true"><i /><i /><i /></div>

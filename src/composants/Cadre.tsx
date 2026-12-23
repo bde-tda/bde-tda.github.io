@@ -36,7 +36,6 @@ export function Menu({ liens, nom }: { liens: Lien[]; nom: string }) {
 
 export function Cadre() {
   const { reglages, ventes } = useSite()
-  const accueil = useLocation().pathname === '/'
   const { tournois } = reglages.parties
   // Une partie coupée disparaît du menu. La Boutique n'existe que s'il y a quelque chose à voir.
   const liens: Lien[] = [
@@ -48,7 +47,7 @@ export function Cadre() {
     <div className="site">
       <a className="evitement" href="#contenu">Aller au contenu</a>
       <BandeauDemo />
-      <header className={accueil ? 'entete accueil' : 'entete'}>
+      <header className="entete">
         <div className="entete-rang">
           <Link to="/" className="marque" aria-label={`BDE ${reglages.nomBde}, accueil`}>
             <Logo taille={104} />

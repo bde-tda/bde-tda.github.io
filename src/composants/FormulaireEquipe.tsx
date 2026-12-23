@@ -75,8 +75,8 @@ export function ChampsJoueurs({ d, changer, t }: Props) {
         </button>
       )}
       <details className="plus">
-        <summary>Un joueur ne veut pas que son nom s'affiche ?</summary>
-        <p>Coche-le. Le site écrira « Joueur 4 » à la place. Seul le BDE verra son nom.</p>
+        <summary>Un joueur ne veut pas que son nom s'affiche&nbsp;?</summary>
+        <p>Coche-le. Le site écrira «&nbsp;Joueur 4&nbsp;» à la place. Seul le BDE verra son nom.</p>
         {d.joueurs.map((j, i) => (j.prenom || j.cache) && <Case key={i} coche={j.cache} changer={(cache) => modifier(i, { cache })}>{j.prenom || `Joueur ${i + 1}`} {j.initiale && `${j.initiale}.`}</Case>)}
       </details>
     </div>
@@ -87,7 +87,7 @@ export const direLibre = (n: Libre) => ['aucune pause', '1re pause', '2e pause',
 
 export function resumeLibres(l: Libres, t: Tournoi): string {
   const deux = t.pauses.etatDeuxieme !== 'jamais'
-  return joursDe(t).map((j) => `${j} : ${deux ? direLibre(l[j]) : l[j] & 1 ? 'libre' : 'pas libre'}`).join(', ')
+  return joursDe(t).map((j) => `${j}\u00a0: ${deux ? direLibre(l[j]) : l[j] & 1 ? 'libre' : 'pas libre'}`).join(', ')
 }
 
 export function ChampsLibres({ d, changer, t }: Props) {

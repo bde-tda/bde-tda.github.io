@@ -28,7 +28,7 @@ function EditerEquipe({ c, depart, envoyer, fini, bouton }: { c: Donnees; depart
   const { erreur, occupe, lancer } = useAction()
   return (
     <form className="formulaire" noValidate onSubmit={(e) => { e.preventDefault(); void lancer<string | null>(() => envoyer(d), fini) }}>
-      {outilsDemo && !depart.nom && <div className="note-demo"><p>C'est une démo : n'écris pas de vrais noms.</p><button type="button" className="bouton second" onClick={() => changer(outilsDemo!.exempleDossier(c.tournoi))}>Remplir avec un exemple</button></div>}
+      {outilsDemo && !depart.nom && <div className="note-demo"><p>C'est une démo&nbsp;: n'écris pas de vrais noms.</p><button type="button" className="bouton second" onClick={() => changer(outilsDemo!.exempleDossier(c.tournoi))}>Remplir avec un exemple</button></div>}
       <ChampsJoueurs d={d} changer={changer} t={c.tournoi} />
       <h3>Pauses libres</h3>
       <ChampsLibres d={d} changer={changer} t={c.tournoi} />
@@ -52,14 +52,14 @@ function FicheEquipe({ c, i, doubles }: { c: Donnees; i: Inscription; doubles: s
       <details open={aVoir}>
         <summary><b>{i.dossier.nom}</b><small>{publique?.abandon ? 'Abandon' : i.etat === 'attente' ? 'À valider' : i.etat === 'refusee' ? 'Refusée' : i.aRevalider ? 'Changement à valider' : 'Validée'}{publique?.poule && `, poule ${publique.poule}`}</small></summary>
         {i.dossier.joueurs.length > 0 ? <ul className="joueurs">{i.dossier.joueurs.map((j, n) => <li key={n}><b>{nomJoueur(j)}</b><span>{j.classe}{n === 0 && ', capitaine'}{j.cache && ', nom caché aux élèves'}</span></li>)}</ul> : <p>Les noms ont été effacés.</p>}
-        <p>Libres : {resumeLibres(i.dossier.libres, t)}</p>
+        <p>Libres&nbsp;: {resumeLibres(i.dossier.libres, t)}</p>
         {doubles.map((d) => <p key={d} className="alerte">{d}</p>)}
-        {i.motif && <p>Raison du refus : {i.motif}</p>}
-        {i.code && <p>Code du capitaine : <b className="petit-code">{i.code}</b></p>}
+        {i.motif && <p>Raison du refus&nbsp;: {i.motif}</p>}
+        {i.code && <p>Code du capitaine&nbsp;: <b className="petit-code">{i.code}</b></p>}
         <Probleme>{erreur}</Probleme>
         {refuse ? (
           <div className="pile">
-            <Champ nom="Pourquoi ?" aide="Le capitaine lira cette phrase.">{(id) => <input id={id} value={motif} maxLength={140} placeholder="Change le nom de l'équipe." onChange={(e) => setMotif(e.target.value)} />}</Champ>
+            <Champ nom="Pourquoi&nbsp;?" aide="Le capitaine lira cette phrase.">{(id) => <input id={id} value={motif} maxLength={140} placeholder="Change le nom de l'équipe." onChange={(e) => setMotif(e.target.value)} />}</Champ>
             <button type="button" className="bouton" disabled={occupe} onClick={() => void lancer(() => g.deciderEquipe(i.id, 'refusee', motif), () => setRefuse(false))}>Refuser l'équipe</button>
             <button type="button" className="bouton second" onClick={() => setRefuse(false)}>Annuler</button>
           </div>
@@ -188,7 +188,7 @@ function Reglages({ c }: { c: Donnees }) {
           {t.termine && !t.nomsEffaces && <Confirmer nom="Effacer les noms des élèves" question="Les prénoms, les classes, les buteurs et les codes sont effacés pour toujours. Les équipes et les scores restent." oui="Effacer les noms" faire={() => void lancer(() => g.effacerNoms(t.id))} />}
           {t.nomsEffaces && <p>Les noms des élèves de ce tournoi sont effacés.</p>}
           {!t.termine && t.placesPrises > 0 && <p>Quand le tournoi sera terminé, tu pourras effacer ici les noms des élèves.</p>}
-          {t.placesPrises === 0 && <Confirmer nom="Supprimer ce tournoi" question={`« ${t.nom} » disparaît pour toujours.`} oui="Supprimer" faire={() => void lancer(() => g.supprimer(t.id), () => void aller('/bde/tournois'))} />}
+          {t.placesPrises === 0 && <Confirmer nom="Supprimer ce tournoi" question={`«\u00a0${t.nom}\u00a0» disparaît pour toujours.`} oui="Supprimer" faire={() => void lancer(() => g.supprimer(t.id), () => void aller('/bde/tournois'))} />}
         </div>
       </section>
     </div>
@@ -255,7 +255,7 @@ export function NouveauTournoi() {
         <div className="collant"><Verdict r={r} equipes={r.placesMax} court /></div>
         <Probleme>{erreur}</Probleme>
         <button type="submit" className="bouton" disabled={occupe}>Créer le tournoi</button>
-        <p className="lieu">Les élèves ne le voient pas encore : tu ouvriras les inscriptions juste après.</p>
+        <p className="lieu">Les élèves ne le voient pas encore&nbsp;: tu ouvriras les inscriptions juste après.</p>
       </form>
     </>
   )

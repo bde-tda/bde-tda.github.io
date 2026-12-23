@@ -33,7 +33,7 @@ export function Deplacer() {
             <p className="retour"><Link to={`/bde/tournois/${t.id}/calendrier`}>Calendrier, {t.nom}</Link></p>
             <Titre onglet="Déplacer un match">Déplacer un match</Titre>
             <p><b>{m.nomA} – {m.nomB}</b><br />{m.titre}, {m.jour ? `${jourLong(m.jour)}, ${heureLisible(m.debut)}` : 'pas de date'}</p>
-            {fait && <div className="statut" role="status"><p><b>C'est fait.</b> {fait}</p>{publie && <Copier texte={`${t.nom} : ${fait}`} nom="Copier pour prévenir" />}</div>}
+            {fait && <div className="statut" role="status"><p><b>C'est fait.</b> {fait}</p>{publie && <Copier texte={`${t.nom}\u00a0: ${fait}`} nom="Copier pour prévenir" />}</div>}
             <Probleme>{erreur}</Probleme>
             {m.score ? <p className="alerte">Ce match est déjà joué.</p> : (
               <>
@@ -47,7 +47,7 @@ export function Deplacer() {
                         {liste.map((p) => (
                           <button
                             key={`${p.jour}${p.pause}${p.terrain}${p.echangeAvec}`} type="button" className="bouton second place"
-                            onClick={() => void lancer(() => g.deplacer(id, p), () => { setFait(`${m.titre}, ${m.nomA} – ${m.nomB} : ${jourLong(p.jour)}, ${heureLisible(p.debut)}.${p.avec ? ` Échangé avec : ${p.avec}.` : ''}`); window.scrollTo(0, 0) })}
+                            onClick={() => void lancer(() => g.deplacer(id, p), () => { setFait(`${m.titre}, ${m.nomA} – ${m.nomB}\u00a0: ${jourLong(p.jour)}, ${heureLisible(p.debut)}.${p.avec ? ` Échangé avec\u00a0: ${p.avec}.` : ''}`); window.scrollTo(0, 0) })}
                           >
                             <b>{jourLong(p.jour)}, {heureLisible(p.debut)}</b>
                             <small>{[p.pause === 2 ? '2e pause' : '', t.terrains.length > 1 ? p.terrain : '', p.avec, ...p.raisons].filter(Boolean).join(' ')}</small>
@@ -61,8 +61,8 @@ export function Deplacer() {
                   <h2>Autres choix</h2>
                   <div className="pile">
                     {m.verrouille && <button type="button" className="bouton second" onClick={() => void lancer(() => g.deverrouiller(id), () => setFait('Le calendrier peut de nouveau bouger ce match tout seul.'))}>Laisser le calendrier bouger ce match</button>}
-                    {m.jour && <Confirmer nom="Reporter sans choisir de date" question="Le match reste au programme, avec « nouvelle date bientôt »." oui="Reporter" faire={() => void lancer(() => g.reporter(id), () => setFait(`${m.titre}, ${m.nomA} – ${m.nomB} : reporté, nouvelle date à venir.`))} />}
-                    {m.tour === 'poule' && !m.annule && <Confirmer nom="Annuler ce match" question="Il ne sera jamais joué et ne comptera pas au classement." oui="Annuler le match" faire={() => void lancer(() => g.annulerMatch(id), () => setFait(`${m.nomA} – ${m.nomB} : match annulé.`))} />}
+                    {m.jour && <Confirmer nom="Reporter sans choisir de date" question="Le match reste au programme, avec «&nbsp;nouvelle date bientôt&nbsp;»." oui="Reporter" faire={() => void lancer(() => g.reporter(id), () => setFait(`${m.titre}, ${m.nomA} – ${m.nomB}\u00a0: reporté, nouvelle date à venir.`))} />}
+                    {m.tour === 'poule' && !m.annule && <Confirmer nom="Annuler ce match" question="Il ne sera jamais joué et ne comptera pas au classement." oui="Annuler le match" faire={() => void lancer(() => g.annulerMatch(id), () => setFait(`${m.nomA} – ${m.nomB}\u00a0: match annulé.`))} />}
                   </div>
                 </section>
               </>

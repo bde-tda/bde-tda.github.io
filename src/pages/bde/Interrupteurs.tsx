@@ -27,10 +27,10 @@ export function Interrupteur({ nom, detail, actif, changer }: { nom: string; det
 /** Dit au BDE ce que voient les élèves, pas seulement « activé ». */
 function cequeVoitUnEleve(v: Vente, aujourdhui: Jour): string {
   switch (etatVente(v, aujourdhui)) {
-    case 'brouillon': return 'Coupé : les élèves ne le voient pas.'
+    case 'brouillon': return 'Coupé\u00a0: les élèves ne le voient pas.'
     case 'programmee': return `Visible à partir du ${jourLong(v.debut)}.`
     case 'ouverte': return `Visible. Réservations jusqu'au ${jourLong(v.finVente)}.`
-    case 'finie': return v.genre === 'pulls' ? 'Visible, réservations fermées.' : `Fini depuis le ${jourLong(v.finVente)} : les élèves ne le voient plus.`
+    case 'finie': return v.genre === 'pulls' ? 'Visible, réservations fermées.' : `Fini depuis le ${jourLong(v.finVente)}\u00a0: les élèves ne le voient plus.`
   }
 }
 
@@ -61,7 +61,7 @@ export function InterrupteursVentes() {
             v.genre === 'pulls' ? (
               <Interrupteur
                 key={v.id} nom={v.nom} actif={reglages.parties.pulls}
-                detail={reglages.parties.pulls ? cequeVoitUnEleve(v, aujourdhui) : 'Coupé : les élèves ne le voient pas.'}
+                detail={reglages.parties.pulls ? cequeVoitUnEleve(v, aujourdhui) : 'Coupé\u00a0: les élèves ne le voient pas.'}
                 changer={(a) => stockage.reglages.activerPartie('pulls', a)}
               />
             ) : (

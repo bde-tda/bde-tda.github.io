@@ -14,7 +14,9 @@
     "lint": "oxlint src scripts tests"
   },
   "dependencies": {
+    "@fontsource-variable/urbanist": "^5.3.1",
     "@fontsource/anton": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
     "@fontsource/poppins": "^5.3.1",
     "@google/model-viewer": "^4.4.0",
     "react": "^19.3.1",

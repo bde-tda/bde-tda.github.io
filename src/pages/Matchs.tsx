@@ -12,7 +12,7 @@ export function Matchs() {
   if (!reglages.parties.tournois) return <Fermee />
   return (
     <>
-      <Titre onglet="Matchs">Les matchs</Titre>
+      <Titre onglet="Matchs">Les <em>matchs</em></Titre>
       <div className="choix" role="group" aria-label="Quels matchs afficher">
         <button type="button" aria-pressed={vue === 'a-venir'} onClick={() => setVue('a-venir')}>À venir</button>
         <button type="button" aria-pressed={vue === 'joues'} onClick={() => setVue('joues')}>Résultats</button>

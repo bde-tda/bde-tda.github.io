@@ -41,7 +41,7 @@ export function Verdict({ r, equipes, court = false }: { r: ReglagesTournoi; equ
   return (
     <div className={`verdict ${etat}`}>
       <p><b>{s(c.prevus, 'match')} par pause</b>, de {c.duree} minutes : {horaires}, fini à {heureLisible(c.fin)}.{c.maximum > c.prevus && ` Il pourrait en tenir ${c.maximum}.`}{c.toutJuste && ' Tout juste.'}</p>
-      {f.duree !== c.duree && <p>Phases finales : {s(f.prevus, 'match')} de {f.duree} minutes, avec le temps pour départager.</p>}
+      {f.duree !== c.duree && <p>Phases finales&nbsp;: {s(f.prevus, 'match')} de {f.duree} minutes, avec le temps pour départager.</p>}
       <p>
         {s(equipes, 'équipe')} : {s(p.matchs, 'match')}, {p.midis === null ? 'impossible' : `${s(p.midis, 'midi')} au moins`}. Tu en as {r.jours.length} : <b>{etat === 'oui' ? 'ça tient.' : etat === 'juste' ? `ça tient, sans réserve en cas de pluie. Prévois-en ${p.conseilles}.` : `il en manque ${(p.midis ?? 0) - r.jours.length}.`}</b>
       </p>
@@ -61,7 +61,7 @@ export function ChampsJeu({ r, changer, fige }: Props & { fige: boolean }) {
           <Choix nom="Sport" valeur={r.sport} options={[['foot', 'Foot'], ['basket', 'Basket'], ['autre', 'Autre']]} changer={(sport) => mettre({ sport, regles: { ...REGLES[sport] }, ...(sport === 'foot' ? { points: { victoire: 3, nul: 1, defaite: 0 } } : { points: { victoire: 2, nul: 1, defaite: 0 } }) })} />
           {r.sport === 'autre' && (
             <>
-              <Champ nom="Quel sport ?">{(id) => <input id={id} value={r.regles.nom} maxLength={20} placeholder="Hand" onChange={(e) => mettre({ regles: { ...r.regles, nom: e.target.value } })} />}</Champ>
+              <Champ nom="Quel sport&nbsp;?">{(id) => <input id={id} value={r.regles.nom} maxLength={20} placeholder="Hand" onChange={(e) => mettre({ regles: { ...r.regles, nom: e.target.value } })} />}</Champ>
               <Choix nom="On marque des" valeur={r.regles.unite} options={[['but', 'buts'], ['point', 'points']]} changer={(unite) => mettre({ regles: { ...r.regles, unite } })} />
               <Case coche={r.regles.nul} changer={(nul) => mettre({ regles: { ...r.regles, nul } })}>Le match nul est possible</Case>
             </>
@@ -72,7 +72,7 @@ export function ChampsJeu({ r, changer, fige }: Props & { fige: boolean }) {
           <Nombre nom="Joueurs par équipe" valeur={r.joueursParEquipe} min={1} max={15} changer={(joueursParEquipe) => mettre({ joueursParEquipe })} />
           <Nombre nom="Remplaçants au maximum" valeur={r.remplacantsMax} max={10} changer={(remplacantsMax) => mettre({ remplacantsMax })} />
           <Champ nom="Dernier jour pour s'inscrire">{(id) => <input id={id} type="date" value={r.cloture} onChange={(e) => e.target.value && mettre({ cloture: e.target.value })} />}</Champ>
-          <Champ nom="Terrains" aide="Plusieurs terrains ? Sépare-les par une virgule.">{(id) => <TexteListe id={id} valeur={r.terrains} changer={(terrains) => mettre({ terrains })} />}</Champ>
+          <Champ nom="Terrains" aide="Plusieurs terrains&nbsp;? Sépare-les par une virgule.">{(id) => <TexteListe id={id} valeur={r.terrains} changer={(terrains) => mettre({ terrains })} />}</Champ>
         </>
       )}
     </>
@@ -138,7 +138,7 @@ export function ChampsJours({ r, changer, aujourdhui }: Props & { aujourdhui: Jo
   }
   function ajouter() {
     if (!ajout) return
-    if (ajout < aujourdhui || !midiPossible(ajout)) return setRefus("Ce jour ne va pas : passé, mercredi, week-end, vacances ou jour férié.")
+    if (ajout < aujourdhui || !midiPossible(ajout)) return setRefus("Ce jour ne va pas\u00a0: passé, mercredi, week-end, vacances ou jour férié.")
     setRefus('')
     setAjout('')
     mettre([...r.jours, ajout])
@@ -174,7 +174,7 @@ export function ChampsPauses({ r, changer }: Props) {
       <div className="deux">{heure('premiere', 'debut', '1re pause, début')}{heure('premiere', 'fin', 'fin')}</div>
       <Choix nom="2e pause" valeur={pauses.etatDeuxieme} options={[['jamais', 'Jamais'], ['secours', 'Si besoin'], ['activee', 'Toujours']]} changer={(etatDeuxieme) => changer({ ...r, pauses: { ...pauses, etatDeuxieme } })} />
       {pauses.etatDeuxieme !== 'jamais' && <div className="deux">{heure('deuxieme', 'debut', '2e pause, début')}{heure('deuxieme', 'fin', 'fin')}</div>}
-      <p className="lieu">1re pause : {minutes('premiere')} minutes.{pauses.etatDeuxieme === 'secours' && " La 2e sert seulement quand deux équipes ne peuvent pas jouer à la 1re."}</p>
+      <p className="lieu">1re pause&nbsp;: {minutes('premiere')} minutes.{pauses.etatDeuxieme === 'secours' && " La 2e sert seulement quand deux équipes ne peuvent pas jouer à la 1re."}</p>
     </>
   )
 }

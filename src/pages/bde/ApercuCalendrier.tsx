@@ -52,8 +52,8 @@ export function ApercuCalendrier({ t, changement: premier, fermer }: { t: Tourno
               {a.lignes.map((l) => (
                 <li key={l.match} className={l.genre}>
                   <b>{l.titre}</b><span>{l.equipes}</span>
-                  <span className="avant"><span className="hors-ecran">Avant : </span>{l.avant}</span>
-                  <span className="apres"><span className="hors-ecran">Après : </span>{l.apres}</span>
+                  <span className="avant"><span className="hors-ecran">Avant&nbsp;: </span>{l.avant}</span>
+                  <span className="apres"><span className="hors-ecran">Après&nbsp;: </span>{l.apres}</span>
                 </li>
               ))}
             </ul>

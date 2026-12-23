@@ -35,7 +35,7 @@ export function ReglagesDeVente({ d }: { d: VenteBde }) {
 
   function enregistrer() {
     const montant = prix.trim() === '' ? null : lireMontant(prix)
-    if (prix.trim() !== '' && montant === null) return setErreur("Le prix n'est pas valable. Écris « 35 » ou « 35,50 ».")
+    if (prix.trim() !== '' && montant === null) return setErreur("Le prix n'est pas valable. Écris «\u00a035\u00a0» ou «\u00a035,50\u00a0».")
     const guide = lignes.map((l) => ({ ...l, taille: l.taille.trim().toUpperCase() })).filter((l) => l.taille)
     void lancer(() => g.regler(v.id, { ...r, prix: montant, finVente: r.limitePaiement, tailles: guide.map((l) => l.taille), guide }), () => setEnregistre(true))
   }
@@ -47,7 +47,7 @@ export function ReglagesDeVente({ d }: { d: VenteBde }) {
         if (x.ok) setR((avant) => ({ ...avant, photos: [...avant.photos, x.valeur].slice(0, 6) }))
         else setErreur(x.message)
       } catch {
-        setErreur(`« ${f.name} » n'est pas une image lisible. Essaie en JPG ou PNG.`)
+        setErreur(`«\u00a0${f.name}\u00a0» n'est pas une image lisible. Essaie en JPG ou PNG.`)
       }
     }
     setEnregistre(false)
@@ -56,7 +56,7 @@ export function ReglagesDeVente({ d }: { d: VenteBde }) {
     if (!f) return
     const debut = new TextDecoder().decode(await f.slice(0, 4).arrayBuffer())
     if (debut !== 'glTF') return setErreur('Il faut un fichier 3D qui finit par .glb.')
-    if (f.size > 15_000_000) return setErreur('Ce modèle est trop lourd : 15 Mo au maximum.')
+    if (f.size > 15_000_000) return setErreur('Ce modèle est trop lourd\u00a0: 15 Mo au maximum.')
     void lancer(() => g.ajouterFichier(new Blob([f], { type: 'model/gltf-binary' })), (modele3d) => changer({ modele3d }))
   }
 
@@ -66,13 +66,13 @@ export function ReglagesDeVente({ d }: { d: VenteBde }) {
         <h2>La vente</h2>
         <Champ nom="Nom">{(id) => <input id={id} value={r.nom} maxLength={40} onChange={(e) => changer({ nom: e.target.value })} />}</Champ>
         <Champ nom="Texte de présentation">{(id) => <textarea id={id} rows={3} value={r.texte} maxLength={400} onChange={(e) => changer({ texte: e.target.value })} />}</Champ>
-        <Champ nom="Prix en euros" aide={`Vide : le site affiche « ${prixLisible(null)} ». Les commandes déjà faites gardent leur prix.`}>{(id) => <input id={id} inputMode="decimal" value={prix} maxLength={7} onChange={(e) => { setEnregistre(false); setPrix(e.target.value) }} />}</Champ>
+        <Champ nom="Prix en euros" aide={`Vide\u00a0: le site affiche «\u00a0${prixLisible(null)}\u00a0». Les commandes déjà faites gardent leur prix.`}>{(id) => <input id={id} inputMode="decimal" value={prix} maxLength={7} onChange={(e) => { setEnregistre(false); setPrix(e.target.value) }} />}</Champ>
         <div className="deux">
           <Champ nom="Ouverture">{(id) => <input id={id} type="date" value={r.debut} onChange={(e) => e.target.value && changer({ debut: e.target.value })} />}</Champ>
           <Champ nom="Date limite">{(id) => <input id={id} type="date" value={r.limitePaiement} onChange={(e) => e.target.value && changer({ limitePaiement: e.target.value, finVente: e.target.value })} />}</Champ>
         </div>
-        <p className="lieu">La date limite vaut pour réserver, payer et changer de taille, jusqu'à 23 h 59.{r.limitePaiement !== v.limitePaiement && d.resume.commandes > 0 && ' Les mails déjà partis montrent l’ancienne date : pense à la relance.'}</p>
-        <Champ nom="Comment payer sur École Directe" aide="La comptable te donne le chemin exact. Dans le mail, ce texte suit « avant le vendredi 19 février à 23 h 59 : ».">{(id) => <textarea id={id} rows={3} value={r.explication} maxLength={300} onChange={(e) => changer({ explication: e.target.value })} />}</Champ>
+        <p className="lieu">La date limite vaut pour réserver, payer et changer de taille, jusqu'à 23 h 59.{r.limitePaiement !== v.limitePaiement && d.resume.commandes > 0 && ' Les mails déjà partis montrent l’ancienne date\u00a0: pense à la relance.'}</p>
+        <Champ nom="Comment payer sur École Directe" aide="La comptable te donne le chemin exact. Dans le mail, ce texte suit «&nbsp;avant le vendredi 19 février à 23 h 59&nbsp;:&nbsp;».">{(id) => <textarea id={id} rows={3} value={r.explication} maxLength={300} onChange={(e) => changer({ explication: e.target.value })} />}</Champ>
 
         <h2>Le pull</h2>
         <div>
@@ -108,7 +108,7 @@ export function ReglagesDeVente({ d }: { d: VenteBde }) {
 
         <div>
           <h3>Photos</h3>
-          <p>Six au maximum, <b>sans aucun élève dessus</b>. Sans photo, le site affiche des emplacements « Photo 1, 2, 3 ».</p>
+          <p>Six au maximum, <b>sans aucun élève dessus</b>. Sans photo, le site affiche des emplacements «&nbsp;Photo 1, 2, 3&nbsp;».</p>
           {r.photos.length > 0 && <ul className="vignettes">{r.photos.map((id, i) => <Vignette key={id} id={id} n={i + 1} retirer={() => changer({ photos: r.photos.filter((x) => x !== id) })} {...(i > 0 ? { avancer: () => changer({ photos: r.photos.map((x, j) => (j === i - 1 ? id : j === i ? r.photos[i - 1]! : x)) }) } : {})} />)}</ul>}
           {r.photos.length < 6 && <Champ nom="Ajouter des photos">{(id) => <input id={id} type="file" accept="image/*" multiple onChange={(e) => { void ajouterPhotos(e.target.files).then(() => { e.target.value = '' }) }} />}</Champ>}
         </div>
@@ -117,7 +117,7 @@ export function ReglagesDeVente({ d }: { d: VenteBde }) {
           <p>Sans modèle, les élèves ne voient rien de plus et rien ne se télécharge.</p>
           {r.modele3d ? <div className="pile"><Vue3D modele={r.modele3d} /><button type="button" className="bouton second" onClick={() => changer({ modele3d: null })}>Retirer le modèle 3D</button></div> : <Champ nom="Ajouter un modèle .glb">{(id) => <input id={id} type="file" accept=".glb,model/gltf-binary" onChange={(e) => { void ajouterModele(e.target.files?.[0]); e.target.value = '' }} />}</Champ>}
         </div>
-        {outilsDemo && <p className="note-demo">Démo : photos et modèle restent sur cet appareil. « Remettre la démo à zéro » les efface.</p>}
+        {outilsDemo && <p className="note-demo">Démo&nbsp;: photos et modèle restent sur cet appareil. «&nbsp;Remettre la démo à zéro&nbsp;» les efface.</p>}
 
         <div className="collant enregistrer">
           <Probleme>{erreur}</Probleme>
@@ -129,7 +129,7 @@ export function ReglagesDeVente({ d }: { d: VenteBde }) {
         <h2>Quand tout est fini</h2>
         <p>Efface les noms, les adresses, les paiements et la liste de la comptable. Il reste les totaux. Possible quand tous les pulls sont remis.</p>
         {aujourdhui > v.limitePaiement && d.commandes.length > 0
-          ? <Confirmer nom="Supprimer les données des élèves" question="C'est définitif : impossible de revenir en arrière. Les liens personnels ne marcheront plus." oui="Supprimer pour toujours" faire={() => void lancer(() => g.effacerDonnees(v.id), () => setErreur(''))} />
+          ? <Confirmer nom="Supprimer les données des élèves" question="C'est définitif&nbsp;: impossible de revenir en arrière. Les liens personnels ne marcheront plus." oui="Supprimer pour toujours" faire={() => void lancer(() => g.effacerDonnees(v.id), () => setErreur(''))} />
           : <p className="lieu">{d.bilan && d.commandes.length === 0 ? 'Les données sont déjà effacées.' : 'Le bouton apparaîtra après la date limite.'}</p>}
         <p><Link to={`/bde/ventes/${v.id}/commandes`}>Voir les commandes</Link></p>
       </section>

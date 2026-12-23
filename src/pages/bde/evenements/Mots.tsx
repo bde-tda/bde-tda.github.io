@@ -23,8 +23,8 @@ function Mot({ c }: { c: Commande }) {
     <li className="mot">
       <small>Pour {pour.prenom} {pour.initiale}., {pour.classe}{c.etat === 'reservee' && ' (pas encore payé)'}</small>
       <blockquote>{pour.mot}</blockquote>
-      <p>{pour.signe ? `Signé ${signature(c)}` : 'Envoi anonyme'}{acheteur && ` : ${acheteur}`}</p>
-      {pour.etatMot === 'a-corriger' && <p>Raison envoyée : {pour.raisonMot}.</p>}
+      <p>{pour.signe ? `Signé ${signature(c)}` : 'Envoi anonyme'}{acheteur && `\u00a0: ${acheteur}`}</p>
+      {pour.etatMot === 'a-corriger' && <p>Raison envoyée&nbsp;: {pour.raisonMot}.</p>}
       <Probleme>{erreur}</Probleme>
       {!c.etiquette && (refus === null ? (
         <div className="actions">
@@ -33,7 +33,7 @@ function Mot({ c }: { c: Commande }) {
         </div>
       ) : (
         <div className="confirmer">
-          <p><b>Pourquoi ?</b> L'acheteur lira cette phrase, puis réécrira son mot.</p>
+          <p><b>Pourquoi&nbsp;?</b> L'acheteur lira cette phrase, puis réécrira son mot.</p>
           <div className="mots">{RAISONS.map((r) => <button key={r} type="button" aria-pressed={refus === r} onClick={() => setRefus(r)}>{r}</button>)}</div>
           <Champ nom="Ou écris ta raison">{(id) => <input id={id} value={refus} maxLength={140} onChange={(x) => setRefus(x.target.value)} />}</Champ>
           <button type="button" className="bouton" disabled={occupe || !refus.trim()} onClick={() => decider(refus)}>Prévenir l'acheteur</button>
@@ -57,7 +57,7 @@ export function Mots({ d }: { d: VenteBde }) {
         <h2>À relire <small className="compte">{relire.length}</small></h2>
         {relire.length === 0 ? <p>Tous les mots sont lus.</p> : (
           <>
-            <p>Un doute ? Relis à deux. Un mot grave ou une menace : garde la commande et parles-en à la vie scolaire.</p>
+            <p>Un doute&nbsp;? Relis à deux. Un mot grave ou une menace&nbsp;: garde la commande et parles-en à la vie scolaire.</p>
             <ul className="lignes">{relire.map((c) => <Mot key={c.id + c.pour!.mot} c={c} />)}</ul>
           </>
         )}

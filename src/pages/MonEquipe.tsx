@@ -35,7 +35,7 @@ function Dossier({ code, nouveau, quitter }: { code: string; nouveau: boolean; q
   const [modifie, setModifie] = useState(false)
   const { erreur, lancer } = useAction()
   return (
-    <Lu de={lecture} refus={<Vide titre="Ce code n'ouvre aucune équipe."><p>Vérifie-le. Code perdu ? Le BDE t'en donne un autre.</p><button type="button" className="bouton second" onClick={quitter}>Réessayer</button></Vide>}>
+    <Lu de={lecture} refus={<Vide titre="Ce code n'ouvre aucune équipe."><p>Vérifie-le. Code perdu&nbsp;? Le BDE t'en donne un autre.</p><button type="button" className="bouton second" onClick={quitter}>Réessayer</button></Vide>}>
       {(x) => {
         const { tournoi: t, dossier: d } = x
         if (modifie && x.modifiable) return <Modifier x={x} fini={() => setModifie(false)} />
@@ -54,12 +54,12 @@ function Dossier({ code, nouveau, quitter }: { code: string; nouveau: boolean; q
               <p>Il sert à modifier l'équipe{x.modifiable && <> jusqu'au {jourLong(t.cloture)}</>}. Fais une capture d'écran.</p>
               <Copier texte={x.code} nom="Copier le code" />
             </div>
-            {nouveau && outilsDemo && <p className="note-demo">Démo : pour valider cette équipe, ouvre l'<Link to={`/bde/tournois/${t.id}/equipes`}>espace BDE</Link> sur ce même téléphone. Un autre téléphone ne la verra pas.</p>}
+            {nouveau && outilsDemo && <p className="note-demo">Démo&nbsp;: pour valider cette équipe, ouvre l'<Link to={`/bde/tournois/${t.id}/equipes`}>espace BDE</Link> sur ce même téléphone. Un autre téléphone ne la verra pas.</p>}
             {x.matchs.length > 0 && <section><h2>Vos matchs</h2><ul className="liste-matchs">{x.matchs.map((m) => <LigneMatch key={m.id} match={m} avecTournoi={false} avecDate />)}</ul></section>}
             <section>
               <h2>L'équipe</h2>
               <ul className="joueurs">{d.joueurs.map((j, i) => <li key={i}><b>{nomJoueur(j)}</b><span>{j.classe}{i === 0 && ', capitaine'}{j.cache && ', nom caché'}</span></li>)}</ul>
-              <p className="lieu">Libres : {resumeLibres(d.libres, t)}</p>
+              <p className="lieu">Libres&nbsp;: {resumeLibres(d.libres, t)}</p>
             </section>
             <Probleme>{erreur}</Probleme>
             {x.modifiable ? (
@@ -67,7 +67,7 @@ function Dossier({ code, nouveau, quitter }: { code: string; nouveau: boolean; q
                 <button type="button" className="bouton" onClick={() => setModifie(true)}>Modifier l'équipe</button>
                 <Confirmer nom="Retirer l'équipe" question={`${d.nom} ne sera plus inscrite et sa place sera libre pour une autre équipe.`} oui="Retirer l'équipe" faire={() => void lancer(() => stockage.tournois.retirerDossier(x.code), quitter)} />
               </div>
-            ) : <p className="lieu">Les inscriptions sont closes. Un changement ? Passe voir le BDE.</p>}
+            ) : <p className="lieu">Les inscriptions sont closes. Un changement&nbsp;? Passe voir le BDE.</p>}
             <button type="button" className="lien-seul" onClick={quitter}>Ouvrir une autre équipe</button>
           </>
         )
@@ -89,7 +89,7 @@ export function MonEquipe() {
   }
   return (
     <>
-      <Titre onglet="Mon équipe">Mon équipe</Titre>
+      <Titre onglet="Mon équipe">Mon <em>équipe</em></Titre>
       {code ? <Dossier key={code} code={code} nouveau={recu?.nouveau === true && recu.code === code} quitter={() => { setCode(''); setTape('') }} /> : (
         <form className="formulaire" noValidate onSubmit={(e) => { e.preventDefault(); if (tape.trim()) ouvrir(lireCode(tape)) }}>
           <Champ nom="Le code de ton équipe" aide="8 lettres et chiffres, donnés à la fin de l'inscription.">
@@ -97,7 +97,7 @@ export function MonEquipe() {
           </Champ>
           <button type="submit" className="bouton">Ouvrir mon équipe</button>
           {connus.length > 0 && <><h2>Déjà ouvertes ici</h2><div className="pile">{connus.map((c) => <button key={c} type="button" className="bouton second" onClick={() => ouvrir(c)}>{c}</button>)}</div></>}
-          {outilsDemo && <p className="note-demo">Démo : essaie le code <button type="button" className="lien" onClick={() => ouvrir('DEMO-DUNK')}>DEMO-DUNK</button>, une équipe qui attend la validation.</p>}
+          {outilsDemo && <p className="note-demo">Démo&nbsp;: essaie le code <button type="button" className="lien" onClick={() => ouvrir('DEMO-DUNK')}>DEMO-DUNK</button>, une équipe qui attend la validation.</p>}
         </form>
       )}
     </>

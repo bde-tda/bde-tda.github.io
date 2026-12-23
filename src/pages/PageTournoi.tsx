@@ -4,6 +4,7 @@ import { Avancee, NOMS_ETATS, Places } from '../composants/CarteTournoi.tsx'
 import { Classement, Stats } from '../composants/Classement.tsx'
 import { Lu, Titre, Vide } from '../composants/Communs.tsx'
 import { LigneMatch, parJour, TitreJour } from '../composants/LigneMatch.tsx'
+import { Ecusson } from '../composants/Motifs.tsx'
 import { heureLisible, jourLong, jourSansNom } from '../domaine/dates.ts'
 import { etatTournoi, type EtatTournoi } from '../domaine/etats.ts'
 import type { Tournoi } from '../domaine/types.ts'
@@ -32,8 +33,8 @@ function Reglement({ t }: { t: Tournoi }) {
       <h2>Comment ça se joue</h2>
       <ul className="regles">
         <li>{d.nbMiTemps > 1 ? `${d.nbMiTemps} mi-temps de ${d.miTemps} minutes, ${d.repos} minutes de repos.` : `${d.miTemps} minutes de jeu.`}</li>
-        <li>Victoire {t.points.victoire} points{t.regles.nul ? `, nul ${t.points.nul}` : ''}, défaite {t.points.defaite}.{!t.regles.nul && ' Pas de match nul : on joue la prolongation.'}</li>
-        {t.format === 'poules' && <li>En cas d'égalité, on regarde dans l'ordre : {criteres.join(', ')}, puis tirage au sort.</li>}
+        <li>Victoire {t.points.victoire} points{t.regles.nul ? `, nul ${t.points.nul}` : ''}, défaite {t.points.defaite}.{!t.regles.nul && ' Pas de match nul\u00a0: on joue la prolongation.'}</li>
+        {t.format === 'poules' && <li>En cas d'égalité, on regarde dans l'ordre&nbsp;: {criteres.join(', ')}, puis tirage au sort.</li>}
         <li>Une équipe absente perd {t.regles.forfait} à 0. Sois au terrain {d.arrivee} minutes après la sonnerie.</li>
         <li>Si vous vous qualifiez, vous jouez aux dates prévues.</li>
       </ul>
@@ -87,13 +88,13 @@ export function PageTournoi() {
                   <div><dt>Lieu</dt><dd>{t.terrains.join(', ')}</dd></div>
                   {aujourdhui <= t.cloture && <div><dt>Inscriptions</dt><dd>Jusqu'au {jourLong(t.cloture)} inclus</dd></div>}
                 </dl>
-                {t.champion && <p className="champion">Vainqueur : <b>{t.champion}</b></p>}
+                {t.champion && <p className="champion">Vainqueur&nbsp;: <b>{t.champion}</b></p>}
                 {publie && !t.termine && <Avancee t={t} />}
                 <Reglement t={t} />
                 <section>
                   <h2>Les équipes</h2>
                   {equipes.length === 0 ? <p className="lieu">Sois la première équipe.</p> : (
-                    <ul className="equipes">{equipes.map((e) => <li key={e.id}><Link to={`/tournois/${slug}/equipe/${e.id}`}>{e.nom}</Link></li>)}</ul>
+                    <ul className="equipes">{equipes.map((e) => <li key={e.id}><Link to={`/tournois/${slug}/equipe/${e.id}`}><Ecusson nom={e.nom} />{e.nom}</Link></li>)}</ul>
                   )}
                 </section>
               </>

@@ -63,7 +63,7 @@ function Membres() {
       <Probleme>{erreur}</Probleme>
       <form className="formulaire suite" noValidate onSubmit={(e) => { e.preventDefault(); void lancer(() => stockage.bde.membres.ajouter(m), () => setM({ nom: '', mail: '' })) }}>
         <Champ nom="Prénom ou rôle">{(id) => <input id={id} value={m.nom} maxLength={40} placeholder="Communication" onChange={(e) => setM({ ...m, nom: e.target.value })} />}</Champ>
-        <Champ nom="Adresse mail" aide={outilsDemo ? "Démo : invente une adresse, comme com@exemple.fr." : undefined}>{(id) => <input id={id} type="email" value={m.mail} autoComplete="off" onChange={(e) => setM({ ...m, mail: e.target.value })} />}</Champ>
+        <Champ nom="Adresse mail" aide={outilsDemo ? "Démo\u00a0: invente une adresse, comme com@exemple.fr." : undefined}>{(id) => <input id={id} type="email" value={m.mail} autoComplete="off" onChange={(e) => setM({ ...m, mail: e.target.value })} />}</Champ>
         <button type="submit" className="bouton second" disabled={occupe}>Ajouter cette personne</button>
       </form>
     </section>
@@ -80,7 +80,7 @@ export function ReglagesBde() {
       <p>Une partie coupée disparaît du menu et de l'accueil. Rien n'est effacé.</p>
       <ul className="interrupteurs">
         <Interrupteur
-          nom="Tournois" actif={tournois} detail={tournois ? 'Visible.' : 'Coupé : les élèves ne le voient pas.'}
+          nom="Tournois" actif={tournois} detail={tournois ? 'Visible.' : 'Coupé\u00a0: les élèves ne le voient pas.'}
           changer={(a) => stockage.reglages.activerPartie('tournois', a)}
         />
       </ul>
@@ -89,12 +89,12 @@ export function ReglagesBde() {
       <Membres />
       <section>
         <h2>Effacer les données des élèves</h2>
-        <p>Quand un tournoi ou une vente est terminé, ouvre ses réglages : le bouton pour effacer les noms est tout en bas.</p>
+        <p>Quand un tournoi ou une vente est terminé, ouvre ses réglages&nbsp;: le bouton pour effacer les noms est tout en bas.</p>
         <div className="actions suite"><Link className="bouton second" to="/bde/tournois">Choisir un tournoi</Link><Link className="bouton second" to="/bde/ventes">Choisir une vente</Link></div>
       </section>
       <section>
         <h2>Les mails</h2>
-        <p>Chaque vente a ses propres mails. Ouvre-la, puis va dans l'onglet « Mails ».</p>
+        <p>Chaque vente a ses propres mails. Ouvre-la, puis va dans l'onglet «&nbsp;Mails&nbsp;».</p>
       </section>
     </>
   )

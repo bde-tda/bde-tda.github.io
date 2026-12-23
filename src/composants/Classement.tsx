@@ -1,4 +1,5 @@
 import type { Critere } from '../domaine/types.ts'
+import { Ecusson } from './Motifs.tsx'
 import type { ClassementAffiche, LigneStat, TournoiComplet } from '../stockage/contrat.ts'
 
 const GRACE: Record<Critere | 'tirage', (unite: string) => string> = {
@@ -29,7 +30,7 @@ export function Classement({ c, unite, qualifies = 2 }: { c: ClassementAffiche; 
         <tbody>
           {c.lignes.map((l, i) => (
             <tr key={l.equipe} className={i < qualifies && !l.abandon ? 'qualifiee' : undefined}>
-              <td>{l.abandon ? '–' : l.rang}</td><th scope="row" className="nom">{l.nom}{l.abandon && <small> abandon</small>}</th>
+              <td>{l.abandon ? '–' : l.rang}</td><th scope="row" className="nom"><span><Ecusson nom={l.nom} /><span>{l.nom}{l.abandon && <small> abandon</small>}</span></span></th>
               <td>{l.joues}</td><td className="large">{l.gagnes}</td><td className="large">{l.nuls}</td><td className="large">{l.perdus}</td>
               <td>{signe(l.difference)}</td><td className="pts">{l.points}</td>
             </tr>
@@ -77,8 +78,8 @@ export function Stats({ t: { tournoi, stats } }: { t: TournoiComplet }) {
       {stats.defense.length > 0 && <Liste titre="Meilleure défense" lignes={stats.defense} detail={(l) => ({ ...moyenne(l), petit: `${s(l.total)} encaissé${l.total > 1 ? 's' : ''} en ${l.matchs} match${l.matchs > 1 ? 's' : ''}` })} />}
       {stats.attribues < stats.total && <p className="lieu">{stats.attribues} {unite}s attribués sur {stats.total}.</p>}
       <p className="lieu">
-        Attaque et défense : en moyenne par match, à partir de 2 matchs joués. Les forfaits et les tirs au but ne comptent pas.
-        {stats.aAttendre.length > 0 && ` Pas encore assez de matchs : ${stats.aAttendre.join(', ')}.`}
+        Attaque et défense&nbsp;: en moyenne par match, à partir de 2 matchs joués. Les forfaits et les tirs au but ne comptent pas.
+        {stats.aAttendre.length > 0 && ` Pas encore assez de matchs\u00a0: ${stats.aAttendre.join(', ')}.`}
       </p>
     </div>
   )

@@ -19,7 +19,7 @@ export function ChampsPour({ x, changer, p, de }: Props) {
         <Champ nom="Son prénom">{(id) => <input id={id} value={x.prenom} maxLength={40} autoComplete="off" autoCapitalize="words" enterKeyHint="next" onChange={(e) => changer({ ...x, prenom: e.target.value })} />}</Champ>
         <Champ nom="Initiale de son nom">{(id) => <input id={id} value={x.initiale} maxLength={4} autoComplete="off" autoCapitalize="words" enterKeyHint="next" onChange={(e) => changer({ ...x, initiale: e.target.value })} />}</Champ>
       </div>
-      <p className="lieu">Deux Léa M. dans la classe ? Écris Ma ou Mo.</p>
+      <p className="lieu">Deux Léa M. dans la classe&nbsp;? Écris Ma ou Mo.</p>
       <Champ nom="Sa classe">{(id) => <select id={id} value={x.classe} onChange={(e) => changer({ ...x, classe: e.target.value })}><option value="">Choisis</option>{reglages.classes.map((c) => <option key={c}>{c}</option>)}</select>}</Champ>
       {p.mot && (
         <Champ nom="Petit mot (facultatif)" aide={`${reste > 1 ? `${reste} signes restants` : reste === 1 ? '1 signe restant' : 'Plus de place'}. Le BDE lit chaque mot avant la livraison. Un mot blessant n'est pas livré.`}>
@@ -28,7 +28,7 @@ export function ChampsPour({ x, changer, p, de }: Props) {
       )}
       {p.anonymeOk && (
         <fieldset className="options">
-          <legend>Qui envoie ?</legend>
+          <legend>Qui envoie&nbsp;?</legend>
           <div className="libres-choix">
             <button type="button" aria-pressed={x.signe === false} onClick={() => changer({ ...x, signe: false })}><b>Anonyme</b><small>sans ton nom</small></button>
             <button type="button" aria-pressed={x.signe === true} onClick={() => changer({ ...x, signe: true })}><b>Signé</b><small>avec ton prénom</small></button>

@@ -36,7 +36,7 @@ export const quoi = (c: Commande, v: Vente) => (v.genre === 'pulls' ? decrire(c)
 function PourQui({ c }: { c: Commande }) {
   const [vu, setVu] = useState(c.pour?.signe ?? true)
   if (!c.pour) return null
-  if (!vu) return <button type="button" className="bouton second" onClick={() => void stockage.bde.evenements.voirAcheteur(c.id).then((r) => r.ok && setVu(true))}>Voir pour qui<small>envoi anonyme : ce sera noté dans l'historique</small></button>
+  if (!vu) return <button type="button" className="bouton second" onClick={() => void stockage.bde.evenements.voirAcheteur(c.id).then((r) => r.ok && setVu(true))}>Voir pour qui<small>envoi anonyme&nbsp;: ce sera noté dans l'historique</small></button>
   return (
     <dl className="fiche">
       <div><dt>Pour</dt><dd>{c.pour.prenom} {c.pour.initiale}., {c.pour.classe}</dd></div>
@@ -71,7 +71,7 @@ function Fiche({ c, d }: { c: Commande; d: VenteBde }) {
             <button type="button" className="bouton second" onClick={() => agir(() => g.garder(c.id))}>Garder la commande</button>
           </div>
         )}
-        {estUnDouble(c, d.commandes) && <p className="alerte">Doublon possible : le même élève a réservé deux fois la même chose.</p>}
+        {estUnDouble(c, d.commandes) && <p className="alerte">Doublon possible&nbsp;: le même élève a réservé deux fois la même chose.</p>}
         <dl className="fiche">
           <div><dt>Montant</dt><dd>{prixLisible(montantDe(c))}{recu > 0 && reste > 0 && `, ${prixLisible(recu)} reçus, il manque ${prixLisible(reste)}`}{c.acceptee && ', accepté comme ça'}</dd></div>
           <div><dt>Mail</dt><dd className="long">{c.mail || 'aucun'}</dd></div>
@@ -87,10 +87,10 @@ function Fiche({ c, d }: { c: Commande; d: VenteBde }) {
         <Probleme>{erreur}</Probleme>
         <div className="pile">
           {c.etat === 'reservee' && place && <div className="actions"><button type="button" className="bouton" disabled={occupe} onClick={() => payer('especes')}>Payé en espèces</button><button type="button" className="bouton" disabled={occupe} onClick={() => payer('carte')}>Payé par carte</button></div>}
-          {c.etat === 'reservee' && !place && <AvecPhrase nom="Marquer payé à la main" question="Comment le sais-tu ?" aide="Cette phrase va dans la note et l'historique." exemple="Vu avec la comptable" oui={`Noter ${prixLisible(reste)} payés`} faire={(p) => agir(() => g.payerALaMain(c.id, p))} />}
+          {c.etat === 'reservee' && !place && <AvecPhrase nom="Marquer payé à la main" question="Comment le sais-tu&nbsp;?" aide="Cette phrase va dans la note et l'historique." exemple="Vu avec la comptable" oui={`Noter ${prixLisible(reste)} payés`} faire={(p) => agir(() => g.payerALaMain(c.id, p))} />}
           {c.etat === 'arrivee' && <button type="button" className="bouton" disabled={occupe} onClick={() => agir(() => g.remettre(c.id))}>Pull remis</button>}
-          {!['reservee', 'annulee'].includes(c.etat) && <Confirmer nom="Revenir un cran en arrière" question={c.etat === 'payee' ? 'La commande redevient « réservé ». ' + (place ? 'Son paiement est effacé.' : 'Son paiement retourne dans « à traiter ».') : "Pour corriger une erreur. Aucun mail ne part."} oui="Revenir en arrière" faire={() => agir(() => g.reculer(c.id))} />}
-          {!['annulee', 'remise'].includes(c.etat) && <AvecPhrase nom="Annuler la commande" question="Pourquoi ?" aide={`${c.etiquette ? 'Son étiquette est déjà imprimée : pense à la jeter. ' : ''}L'élève lira cette raison dans un mail.${recu > 0 ? ` ${prixLisible(recu)} iront dans « à rembourser ».` : ''}${c.lot ? ' Attention, ce pull est déjà commandé au fournisseur.' : ''}`} exemple="tu l'as demandé" oui="Annuler la commande" faire={(p) => agir(() => g.annuler(c.id, p))} />}
+          {!['reservee', 'annulee'].includes(c.etat) && <Confirmer nom="Revenir un cran en arrière" question={c.etat === 'payee' ? 'La commande redevient «\u00a0réservé\u00a0». ' + (place ? 'Son paiement est effacé.' : 'Son paiement retourne dans «\u00a0à traiter\u00a0».') : "Pour corriger une erreur. Aucun mail ne part."} oui="Revenir en arrière" faire={() => agir(() => g.reculer(c.id))} />}
+          {!['annulee', 'remise'].includes(c.etat) && <AvecPhrase nom="Annuler la commande" question="Pourquoi&nbsp;?" aide={`${c.etiquette ? 'Son étiquette est déjà imprimée\u00a0: pense à la jeter. ' : ''}L'élève lira cette raison dans un mail.${recu > 0 ? ` ${prixLisible(recu)} iront dans «\u00a0à rembourser\u00a0».` : ''}${c.lot ? ' Attention, ce pull est déjà commandé au fournisseur.' : ''}`} exemple="tu l'as demandé" oui="Annuler la commande" faire={(p) => agir(() => g.annuler(c.id, p))} />}
           {c.etat === 'annulee' && <button type="button" className="bouton second" disabled={occupe} onClick={() => agir(() => g.retablir(c.id))}>Rétablir la commande</button>}
         </div>
         <details className="plus">
@@ -113,7 +113,7 @@ export function AjouterCommande({ d, depart = {}, pour, fini }: { d: VenteBde; d
   const { erreur, occupe, lancer } = useAction()
   return (
     <form className="formulaire" noValidate onSubmit={(e) => { e.preventDefault(); void lancer(() => g.ajouterCommande(d.vente.id, s, pour), fini) }}>
-      {outilsDemo && !pour && <div className="note-demo"><p>C'est une démo : n'écris pas de vrais noms.</p><button type="button" className="bouton second" onClick={() => changer({ ...s, ...outilsDemo!.exempleCommande(), taille: s.taille, couleur: s.couleur, ...(p?.destinataire ? { pour: { ...outilsDemo!.exemplePour(), signe: s.pour?.signe ?? null } } : {}) })}>Remplir avec un exemple</button></div>}
+      {outilsDemo && !pour && <div className="note-demo"><p>C'est une démo&nbsp;: n'écris pas de vrais noms.</p><button type="button" className="bouton second" onClick={() => changer({ ...s, ...outilsDemo!.exempleCommande(), taille: s.taille, couleur: s.couleur, ...(p?.destinataire ? { pour: { ...outilsDemo!.exemplePour(), signe: s.pour?.signe ?? null } } : {}) })}>Remplir avec un exemple</button></div>}
       {v.genre === 'pulls' && p && <ChampsProduit s={s} changer={changer} p={p} />}
       {v.genre === 'evenement' && <ChoixProduit v={v} restant={restes} choisi={p?.id} choisir={(x) => changer(prendre(s, x))} />}
       {v.genre === 'evenement' && p && <><ChampsOptions s={s} changer={changer} p={p} reste={restes[p.id] ?? null} /><ChampsDuDestinataire s={s} changer={changer} p={p} /><h3>Celui qui paie</h3></>}
@@ -147,7 +147,7 @@ export function Commandes({ d }: { d: VenteBde }) {
   const etats = ORDRE_ETATS.filter((e) => pulls || (e !== 'commandee' && e !== 'arrivee'))
   const [ajoute, setAjoute] = useState(false)
   const { erreur, lancer } = useAction()
-  if (d.bilan && d.commandes.length === 0) return <p className="statut"><b>Données effacées le {jourLong(d.bilan.le)}.</b> Il reste les totaux : {pluriel(d.bilan.commandes, 'commande')}, {pluriel(d.bilan.articles, pulls ? 'pull' : 'article')}, {prixLisible(d.bilan.paye)} payés.</p>
+  if (d.bilan && d.commandes.length === 0) return <p className="statut"><b>Données effacées le {jourLong(d.bilan.le)}.</b> Il reste les totaux&nbsp;: {pluriel(d.bilan.commandes, 'commande')}, {pluriel(d.bilan.articles, pulls ? 'pull' : 'article')}, {prixLisible(d.bilan.paye)} payés.</p>
   const mots = simplifier(cherche).split(' ').filter(Boolean)
   const vues = d.commandes.filter((c) => (!etat || c.etat === etat) && (!classe || c.classe === classe) && (!taille || (pulls ? c.taille : c.produitId) === taille) && mots.every((m) => simplifier(`${c.prenom} ${c.nom} ${c.numero}`).includes(m)))
   const tailles = [...new Set([...d.vente.produits[0]!.tailles, ...d.commandes.map((c) => c.taille)])]

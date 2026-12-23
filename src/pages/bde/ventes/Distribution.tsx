@@ -57,7 +57,7 @@ export function Distribution({ d }: { d: VenteBde }) {
             {vues.map((c) => <li key={c.id}><span><b>{c.prenom} {c.nom}</b><small>{c.classe}, {c.numero}</small><strong>{decrire(c)}</strong></span><button type="button" className="bouton" disabled={occupe} aria-label={`Pull remis à ${c.prenom} ${c.nom}`} onClick={() => void lancer(() => g.remettre(c.id), () => { dire(`Pull remis à ${c.prenom} ${c.nom}.`); setCherche('') })}>Remis</button></li>)}
           </ul>
           {arrivees.length > 0 && vues.length === 0 && <p>Personne à ce nom.</p>}
-          <p className="lieu">Une erreur ? Ouvre la commande dans <Link to={`/bde/ventes/${v.id}/commandes`}>Commandes</Link>, puis « Revenir un cran en arrière ».</p>
+          <p className="lieu">Une erreur&nbsp;? Ouvre la commande dans <Link to={`/bde/ventes/${v.id}/commandes`}>Commandes</Link>, puis «&nbsp;Revenir un cran en arrière&nbsp;».</p>
         </section>
       )}
 
@@ -70,7 +70,7 @@ export function Distribution({ d }: { d: VenteBde }) {
             {aujourdhui <= v.limitePaiement && <p className="alerte">Les réservations sont ouvertes jusqu'au {jourLong(v.limitePaiement)}. Attends la fin pour ne faire qu'une commande.</p>}
             <div className="pile suite">
               <button type="button" className="bouton second" onClick={() => telecharger(`fournisseur-${aujourdhui}.csv`, csvFournisseur(payees, p))}>Exporter le total en CSV<small>aucun nom d'élève dedans</small></button>
-              <Confirmer principal nom="J'ai passé la commande" question={`${pulls(payees)} pulls passent en « commandé ». Les élèves ne peuvent plus changer de taille.`} oui="Oui, c'est commandé" faire={() => void lancer(() => g.commanderAuFournisseur(v.id), (n) => dire(`${n} pulls notés comme commandés.`))} />
+              <Confirmer principal nom="J'ai passé la commande" question={`${pulls(payees)} pulls passent en «\u00a0commandé\u00a0». Les élèves ne peuvent plus changer de taille.`} oui="Oui, c'est commandé" faire={() => void lancer(() => g.commanderAuFournisseur(v.id), (n) => dire(`${n} pulls notés comme commandés.`))} />
             </div>
           </>
         )}
@@ -80,12 +80,12 @@ export function Distribution({ d }: { d: VenteBde }) {
         <section>
           <h2>En route</h2>
           <Tableau commandes={commandees} p={p} />
-          <h3>Les pulls sont arrivés ?</h3>
+          <h3>Les pulls sont arrivés&nbsp;?</h3>
           <p>Compte-les avec le tableau. Ces deux phrases vont dans le mail.</p>
           <div className="formulaire">
-            <Champ nom="Où ?">{(id) => <input id={id} value={lieu} maxLength={80} placeholder="au local du BDE" onChange={(e) => setLieu(e.target.value)} />}</Champ>
-            <Champ nom="Quand ?">{(id) => <input id={id} value={quand} maxLength={80} placeholder="mardi 16 mars, de 12 h à 13 h 30" onChange={(e) => setQuand(e.target.value)} />}</Champ>
-            <Confirmer principal nom="Les pulls sont arrivés" question={`Le mail « Ton pull est arrivé » part à ${commandees.filter((c) => c.mail).length} familles.`} oui="Envoyer les mails" faire={() => void lancer(() => g.arriver(v.id, { lieu, quand }), (e) => dire(`${e.envoyes} mails envoyés.${e.sansAdresse ? ` ${e.sansAdresse} sans adresse.` : ''}`))} />
+            <Champ nom="Où&nbsp;?">{(id) => <input id={id} value={lieu} maxLength={80} placeholder="au local du BDE" onChange={(e) => setLieu(e.target.value)} />}</Champ>
+            <Champ nom="Quand&nbsp;?">{(id) => <input id={id} value={quand} maxLength={80} placeholder="mardi 16 mars, de 12 h à 13 h 30" onChange={(e) => setQuand(e.target.value)} />}</Champ>
+            <Confirmer principal nom="Les pulls sont arrivés" question={`Le mail «\u00a0Ton pull est arrivé\u00a0» part à ${commandees.filter((c) => c.mail).length} familles.`} oui="Envoyer les mails" faire={() => void lancer(() => g.arriver(v.id, { lieu, quand }), (e) => dire(`${e.envoyes} mails envoyés.${e.sansAdresse ? ` ${e.sansAdresse} sans adresse.` : ''}`))} />
           </div>
         </section>
       )}

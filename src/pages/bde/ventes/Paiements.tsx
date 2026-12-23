@@ -12,7 +12,7 @@ import { AjouterCommande, quoi } from './Commandes.tsx'
 import { Importer } from './Importer.tsx'
 
 const g = stockage.bde.ventes
-const direEnvoi = (e: Envoi) => `${pluriel(e.envoyes, 'mail envoyé', 'mails envoyés')}.${e.sansAdresse ? ` ${pluriel(e.sansAdresse, 'élève', 'élèves')} sans adresse : préviens-les de vive voix.` : ''}`
+const direEnvoi = (e: Envoi) => `${pluriel(e.envoyes, 'mail envoyé', 'mails envoyés')}.${e.sansAdresse ? ` ${pluriel(e.sansAdresse, 'élève', 'élèves')} sans adresse\u00a0: préviens-les de vive voix.` : ''}`
 
 /** « CREPIN Eloise » → nom et prénom : la comptable écrit le nom de famille en majuscules. */
 function separer(complet: string): { nom: string; prenom: string } {
@@ -41,7 +41,7 @@ function Surs({ d, dire }: { d: VenteBde; dire: (m: string) => void }) {
             ))}
           </ul>
           <Probleme>{erreur}</Probleme>
-          {choisis.length > 0 && <Confirmer principal nom={`Valider ${pluriel(choisis.length, 'élève')} (${prixLisible(total)})`} question={`${pluriel(choisis.reduce((n, c) => n + c.commandes.length, 0), 'commande passe', 'commandes passent')} en « payé », pour ${prixLisible(total)}.`} oui="Valider les paiements" faire={() => void lancer(() => g.validerSurs(d.vente.id, choisis.map((c) => c.cle)), (n) => dire(`${pluriel(n, 'commande payée', 'commandes payées')}.`))} />}
+          {choisis.length > 0 && <Confirmer principal nom={`Valider ${pluriel(choisis.length, 'élève')} (${prixLisible(total)})`} question={`${pluriel(choisis.reduce((n, c) => n + c.commandes.length, 0), 'commande passe', 'commandes passent')} en «\u00a0payé\u00a0», pour ${prixLisible(total)}.`} oui="Valider les paiements" faire={() => void lancer(() => g.validerSurs(d.vente.id, choisis.map((c) => c.cle)), (n) => dire(`${pluriel(n, 'commande payée', 'commandes payées')}.`))} />}
           {occupe && <p role="status">Un instant…</p>}
         </>
       )}
@@ -56,14 +56,14 @@ function Confirmations({ d, dire }: { d: VenteBde; dire: (m: string) => void }) 
   return (
     <section className="priorite">
       <h2>Prévenir les familles</h2>
-      <p>{pluriel(attendent.length, "commande payée n'a", "commandes payées n'ont")} pas encore reçu le mail « Paiement reçu ».</p>
+      <p>{pluriel(attendent.length, "commande payée n'a", "commandes payées n'ont")} pas encore reçu le mail «&nbsp;Paiement reçu&nbsp;».</p>
       <Probleme>{erreur}</Probleme>
       <button type="button" className="bouton" disabled={occupe} onClick={() => void lancer(() => g.envoyer(d.vente.id, 'paiement', attendent.map((c) => c.id)), (e) => dire(direEnvoi(e)))}>Envoyer le mail</button>
     </section>
   )
 }
 
-const Lignes = ({ c }: { c: Cas }) => c.lignes.length > 0 && <p className="lieu">Liste : {c.lignes.map((l) => [l.nom, l.classe || 'sans classe', l.montant === null ? `« ${l.brut} »` : prixLisible(l.montant), l.date && jourCourt(l.date)].filter(Boolean).join(', ')).join(' / ')}</p>
+const Lignes = ({ c }: { c: Cas }) => c.lignes.length > 0 && <p className="lieu">Liste&nbsp;: {c.lignes.map((l) => [l.nom, l.classe || 'sans classe', l.montant === null ? `«\u00a0${l.brut}\u00a0»` : prixLisible(l.montant), l.date && jourCourt(l.date)].filter(Boolean).join(', ')).join(' / ')}</p>
 
 function CarteCas({ c, d }: { c: Cas; d: VenteBde }) {
   const { erreur, occupe, lancer } = useAction()
@@ -94,7 +94,7 @@ function SansReservation({ c, d, dire }: { c: Cas; d: VenteBde; dire: (m: string
       <Probleme>{erreur}</Probleme>
       {mode === 'creer' ? <AjouterCommande d={d} pour={c.cle} depart={{ ...separer(c.nom), classe, quantite: prix && c.montant % prix === 0 ? Math.max(1, c.montant / prix) : 1 }} fini={(numero) => { setMode(''); if (numero) dire(`Commande ${numero} créée.`) }} /> : mode === 'relier' ? (
         <div className="pile">
-          <Champ nom="Quelle commande ?">{(id) => <select id={id} value={choix} onChange={(e) => setChoix(e.target.value)}><option value="">Choisis</option>{reservees.map((x) => <option key={x.id} value={x.id}>{x.numero} {x.prenom} {x.nom}, {x.classe}</option>)}</select>}</Champ>
+          <Champ nom="Quelle commande&nbsp;?">{(id) => <select id={id} value={choix} onChange={(e) => setChoix(e.target.value)}><option value="">Choisis</option>{reservees.map((x) => <option key={x.id} value={x.id}>{x.numero} {x.prenom} {x.nom}, {x.classe}</option>)}</select>}</Champ>
           <button type="button" className="bouton" disabled={occupe || !choix} onClick={() => void lancer(() => g.relier(d.vente.id, c.cle, choix))}>Relier</button>
           <button type="button" className="bouton second" onClick={() => setMode('')}>Annuler</button>
         </div>
@@ -102,7 +102,7 @@ function SansReservation({ c, d, dire }: { c: Cas; d: VenteBde; dire: (m: string
         <div className="pile">
           <button type="button" className="bouton second" onClick={() => setMode('creer')}>Créer sa commande<small>si tu connais sa taille et sa couleur</small></button>
           {reservees.length > 0 && <button type="button" className="bouton second" onClick={() => setMode('relier')}>C'est quelqu'un qui a réservé</button>}
-          {c.reponses.map((r) => <Confirmer key={r.id} nom={r.texte} question={`${prixLisible(c.montant)} seront mis de côté : ce n'est pas pour cette vente.`} oui="Oui, mettre de côté" faire={() => void lancer(() => g.trancher(d.vente.id, c.cle, r.id))} />)}
+          {c.reponses.map((r) => <Confirmer key={r.id} nom={r.texte} question={`${prixLisible(c.montant)} seront mis de côté\u00a0: ce n'est pas pour cette vente.`} oui="Oui, mettre de côté" faire={() => void lancer(() => g.trancher(d.vente.id, c.cle, r.id))} />)}
         </div>
       )}
     </li>
@@ -133,13 +133,13 @@ function PasPayees({ d, commandes, dire }: { d: VenteBde; commandes: Commande[];
               : <p className="lieu">Relance envoyée. Attends 3 jours avant la suivante.</p>)}
             {passee && aAnnuler.length > 0 && (derniere || sur
               ? <Confirmer nom={`Annuler les ${aAnnuler.length} impayées`} question="Chaque élève reçoit un mail. Tu peux encore rétablir une commande après." oui="Annuler les impayées" faire={() => void lancer(() => g.annulerImpayees(v.id, sur), (n) => dire(`${pluriel(n, 'commande annulée', 'commandes annulées')}.`))} />
-              : <p className="alerte">Avant d'annuler, importe une liste arrêtée au {jourLong(v.limitePaiement)} ou après : une famille a pu payer le dernier soir.</p>)}
+              : <p className="alerte">Avant d'annuler, importe une liste arrêtée au {jourLong(v.limitePaiement)} ou après&nbsp;: une famille a pu payer le dernier soir.</p>)}
             {passee && aAnnuler.length > 0 && !derniere && <Case coche={sur} changer={setSur}>La comptable me confirme qu'il n'y a pas d'autre paiement.</Case>}
           </div>
           {occupe && <p role="status">Un instant…</p>}
         </>
       )}
-      {!passee && <p className="lieu">Date limite : {jourLong(v.limitePaiement)}. Le site n'annule jamais rien tout seul.</p>}
+      {!passee && <p className="lieu">Date limite&nbsp;: {jourLong(v.limitePaiement)}. Le site n'annule jamais rien tout seul.</p>}
     </section>
   )
 }
@@ -149,7 +149,7 @@ export function Paiements({ d }: { d: VenteBde }) {
   const [message, dire] = useState('')
   const { comparaison: r, liste, vente: v } = d
   if (importe) return <><h2>Nouvelle liste de la comptable</h2><Importer d={d} annuler={() => setImporte(false)} fini={() => { setImporte(false); dire('Liste lue. Rien n’est encore validé.'); window.scrollTo(0, 0) }} /></>
-  const contact = `Bonjour, nous avons bien votre paiement pour « ${v.nom} », mais il nous manque la réservation. Votre enfant peut passer au BDE, ou réserver sur notre site avant le ${jourLong(v.finVente)} : ${new URL(`${import.meta.env.BASE_URL}${v.genre === 'pulls' ? 'pulls' : `vente/${v.slug}`}/`, location.href).href} Merci. Le BDE`
+  const contact = `Bonjour, nous avons bien votre paiement pour «\u00a0${v.nom}\u00a0», mais il nous manque la réservation. Votre enfant peut passer au BDE, ou réserver sur notre site avant le ${jourLong(v.finVente)}\u00a0: ${new URL(`${import.meta.env.BASE_URL}${v.genre === 'pulls' ? 'pulls' : `vente/${v.slug}`}/`, location.href).href} Merci. Le BDE`
   return (
     <>
       <section className="priorite">
@@ -163,7 +163,7 @@ export function Paiements({ d }: { d: VenteBde }) {
       {r && (
         <section>
           <h2>Cas douteux <small className="compte">{r.douteux.length}</small></h2>
-          {r.douteux.length === 0 ? <p>Aucun.</p> : <><p>Une carte, une question. Pas sûr ? Laisse la carte : personne n'est relancé ni annulé en attendant.</p><ul className="lignes cas">{r.douteux.map((c) => <CarteCas key={`${c.cle}${c.genre}`} c={c} d={d} />)}</ul></>}
+          {r.douteux.length === 0 ? <p>Aucun.</p> : <><p>Une carte, une question. Pas sûr&nbsp;? Laisse la carte&nbsp;: personne n'est relancé ni annulé en attendant.</p><ul className="lignes cas">{r.douteux.map((c) => <CarteCas key={`${c.cle}${c.genre}`} c={c} d={d} />)}</ul></>}
         </section>
       )}
       <PasPayees d={d} dire={dire} commandes={d.commandes.filter((c) => (r ? r.pasPayees.includes(c.id) : c.etat === 'reservee' && c.paiement === 'ecole-directe')).toReversed()} />
@@ -173,7 +173,7 @@ export function Paiements({ d }: { d: VenteBde }) {
           {r.sansReservation.length === 0 ? <p>Personne.</p> : (
             <>
               <ul className="lignes cas">{r.sansReservation.map((c) => <SansReservation key={c.cle} c={c} d={d} dire={dire} />)}</ul>
-              <details className="plus"><summary>Comment les contacter ?</summary><p>Le site n'a pas leur adresse. La comptable ou la vie scolaire peut envoyer ce texte :</p><p className="statut">{contact}</p><Copier texte={contact} nom="Copier le texte" /><Copier texte={r.sansReservation.map((c) => `${c.nom}, ${c.classe || 'classe inconnue'}, ${prixLisible(c.montant)}`).join('\n')} nom="Copier la liste des noms" /></details>
+              <details className="plus"><summary>Comment les contacter&nbsp;?</summary><p>Le site n'a pas leur adresse. La comptable ou la vie scolaire peut envoyer ce texte&nbsp;:</p><p className="statut">{contact}</p><Copier texte={contact} nom="Copier le texte" /><Copier texte={r.sansReservation.map((c) => `${c.nom}, ${c.classe || 'classe inconnue'}, ${prixLisible(c.montant)}`).join('\n')} nom="Copier la liste des noms" /></details>
             </>
           )}
         </section>

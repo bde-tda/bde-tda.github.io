@@ -37,7 +37,7 @@ export function CarteTournoi({ t }: { t: TournoiResume }) {
   const debut = t.jours[0]
   const fin = t.jours.at(-1)
   return (
-    <article className={`carte-tournoi ${etat}`}>
+    <article className={`carte-tournoi ${etat} sport-${t.sport}`}>
       <div className="carte-haut">
         <p className="etat">{NOMS_ETATS[etat]}</p>
         {etat === 'termine' ? <Trophee /> : <Ballon sport={t.sport} />}
@@ -47,7 +47,7 @@ export function CarteTournoi({ t }: { t: TournoiResume }) {
         {debut && fin && <p className="dates">Du {jourSansNom(debut)} au {jourSansNom(fin)}</p>}
         {(etat === 'inscriptions' || etat === 'complet') && <Places t={t} />}
         {etat === 'en-cours' && t.matchsTotal > 0 && <Avancee t={t} />}
-        {t.champion && <p className="champion">Vainqueur : <b>{t.champion}</b></p>}
+        {t.champion && <p className="champion">Vainqueur&nbsp;: <b>{t.champion}</b></p>}
       </div>
     </article>
   )

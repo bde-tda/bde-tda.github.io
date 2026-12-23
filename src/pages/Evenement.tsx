@@ -74,11 +74,11 @@ export function Evenement({ v }: { v: VentePublique }) {
             <ChampsOptions s={s} changer={changer} p={p} reste={reste} />
             {outilsDemo && (
               <div className="note-demo">
-                <p>C'est une démo : n'écris ni vrai nom, ni vraie adresse.</p>
+                <p>C'est une démo&nbsp;: n'écris ni vrai nom, ni vraie adresse.</p>
                 <button type="button" className="bouton second" onClick={exemple}>Remplir avec un exemple</button>
               </div>
             )}
-            {p.destinataire && <><h2>Pour qui ?</h2><ChampsDuDestinataire s={s} changer={changer} p={p} /></>}
+            {p.destinataire && <><h2>Pour qui&nbsp;?</h2><ChampsDuDestinataire s={s} changer={changer} p={p} /></>}
             <h2>Toi</h2>
             <ChampsEleve s={s} changer={changer} place={p.paiement === 'sur-place'} />
             {/* Champ invisible : seul un robot le remplit. */}

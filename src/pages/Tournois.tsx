@@ -17,7 +17,7 @@ export function Tournois() {
   if (!reglages.parties.tournois) return <Fermee />
   return (
     <>
-      <Titre onglet="Tournois">Les tournois</Titre>
+      <Titre onglet="Tournois">Les <em>tournois</em></Titre>
       <Lu de={tournois}>
         {(tous) =>
           tous.length === 0 ? <Vide titre="Aucun tournoi pour l’instant." /> : GROUPES.map((g) => {
