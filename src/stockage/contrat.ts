@@ -3,7 +3,7 @@ import type { Ligne } from '../domaine/tournoi/classement.ts'
 import type { SaisieScore } from '../domaine/tournoi/statistiques.ts'
 import type { Resume, Remboursement } from '../domaine/boutique/commandes.ts'
 import type { Comparaison } from '../domaine/boutique/comparer.ts'
-import type { Commande, CommandeSaisie, Dossier, Inscription, Jour, LigneListe, Mail, Match, NomMail, Paiement, Partie, Produit, Reglages, ReglesSport, TexteMail, Tournoi, Vente } from '../domaine/types.ts'
+import type { PourSaisie, Commande, CommandeSaisie, Dossier, Inscription, Jour, LigneListe, Mail, Match, NomMail, Paiement, Partie, Produit, Reglages, ReglesSport, TexteMail, Tournoi, Vente } from '../domaine/types.ts'
 
 /*
  * Le contrat entre les pages et le stockage.
@@ -136,11 +136,15 @@ export interface ResumeBde {
 /** Ce que voit un élève avec son lien personnel. Sa commande, et rien d'autre. */
 export interface MaCommande {
   vente: Vente
-  commande: Pick<Commande, 'numero' | 'prenom' | 'mail' | 'taille' | 'couleur' | 'quantite' | 'etat' | 'raison' | 'veutAnnuler' | 'secret'>
+  commande: Pick<Commande, 'pour' | 'paiement' | 'etiquette' | 'numero' | 'prenom' | 'mail' | 'taille' | 'couleur' | 'quantite' | 'etat' | 'raison' | 'veutAnnuler' | 'secret'>
   produit: Produit
   montant: number
   reste: number
   modifiable: boolean
+  /** Le BDE a refusé le petit mot, et on peut encore le réécrire. */
+  motCorrigeable: boolean
+  /** « Camille D., TX » : ce qui s'imprime si l'envoi est signé. */
+  signature: string
   /** Le dernier mail « Pull arrivé » : où et quand venir. */
   retrait: string
 }
@@ -160,6 +164,32 @@ export interface VenteBde {
   textes: Record<NomMail, TexteMail>
   /** Ce qui reste quand les données personnelles sont effacées. */
   bilan: { le: Jour; commandes: number; articles: number; paye: number } | null
+}
+
+/** Ce que voit un élève : la vente, et ce qu'il reste de chaque produit (`null` : pas de limite). */
+export type VentePublique = Vente & { restant: Record<string, number | null> }
+
+export type ReglagesEvenement = Pick<Vente, 'nom' | 'lettres' | 'texte' | 'couleur' | 'motif' | 'image' | 'debut' | 'finVente' | 'limitePaiement' | 'livraison' | 'explication' | 'explicationEcole' | 'produits'>
+
+/** Ce qui n'existe que pour les événements. Le reste passe par `GestionVentes`. */
+export interface GestionEvenements {
+  creer(r: ReglagesEvenement): Promise<Reponse<string>>
+  /** Copie les textes, les produits et les réglages. Jamais les commandes. La copie est toujours coupée. */
+  dupliquer(id: string, o: { nom: string; lettres: string; livraison: Jour }): Promise<Reponse<string>>
+  regler(id: string, r: ReglagesEvenement): Promise<Reponse<null>>
+  /** Seulement s'il n'y a aucune commande. */
+  supprimer(id: string): Promise<Reponse<null>>
+  /** Au stand : ces commandes viennent d'être payées. */
+  encaisser(commandes: string[], moyen: 'especes' | 'carte'): Promise<Reponse<number>>
+  /** Annule un paiement noté par erreur, tout de suite après. */
+  defaire(commandes: string[]): Promise<Reponse<null>>
+  /** `motLu` : le texte que le BDE avait sous les yeux, pour ne jamais accepter un mot changé entre-temps. `refus` vide : le mot est accepté. Sinon l'acheteur reçoit la raison. */
+  relireMot(commande: string, motLu: string, refus: string): Promise<Reponse<null>>
+  /** Qui envoie ? La demande s'écrit dans l'historique. */
+  voirAcheteur(commande: string): Promise<Reponse<string>>
+  /** Numérote les étiquettes prêtes. Renvoie les nouvelles. */
+  preparerEtiquettes(id: string): Promise<Reponse<string[]>>
+  livrer(commandes: string[]): Promise<Reponse<number>>
 }
 
 export interface Envoi { envoyes: number; sansAdresse: number }
@@ -253,11 +283,13 @@ export interface Stockage {
   ventes: {
     /** Seulement ce qu'un élève peut voir aujourd'hui. */
     listerVisibles(): Promise<Reponse<Vente[]>>
-    lire(slug: string): Promise<Reponse<Vente>>
+    lire(slug: string): Promise<Reponse<VentePublique>>
     /** `piege` : un champ invisible, pour les robots. Renvoie la commande et son lien secret. */
     reserver(slug: string, s: CommandeSaisie, piege: string): Promise<Reponse<{ secret: string; numero: string }>>
     ouvrirCommande(secret: string): Promise<Reponse<MaCommande>>
     modifierCommande(secret: string, taille: string, couleur: string): Promise<Reponse<null>>
+    /** Change la personne qui reçoit, le petit mot, anonyme ou signé. */
+    modifierPour(secret: string, pour: PourSaisie): Promise<Reponse<null>>
     /** Si la famille a déjà payé, rien n'est annulé : le BDE reçoit la demande. */
     annulerCommande(secret: string, dejaPaye: boolean): Promise<Reponse<null>>
     /** L'adresse d'une photo ou d'un modèle 3D. */
@@ -267,6 +299,7 @@ export interface Stockage {
     resume(): Promise<Reponse<ResumeBde>>
     tournois: GestionTournois
     ventes: GestionVentes
+    evenements: GestionEvenements
     listerVentes(): Promise<Reponse<Vente[]>>
     activerVente(id: string, active: boolean): Promise<Reponse<null>>
   }
@@ -285,7 +318,9 @@ export interface OutilsDemo {
   /** Une commande inventée, pour essayer sans vrais noms. */
   exempleCommande(): Pick<CommandeSaisie, 'prenom' | 'nom' | 'classe' | 'mail'>
   /** Une fausse liste de la comptable (CSV). Elle contient aussi les réservations faites pendant la démo. */
-  fausseListe(): string
+  fausseListe(vente?: string): string
+  /** Une personne inventée et un petit mot. */
+  exemplePour(): PourSaisie
   /** Les mails qui seraient partis, du plus récent au plus ancien. */
   boiteDEnvoi(): Promise<Reponse<Mail[]>>
   /** Faux si le navigateur refuse d'enregistrer : tout disparaîtra à la fermeture. */

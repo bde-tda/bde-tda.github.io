@@ -54,7 +54,7 @@ function Verifier({ d, feuilles, retour, fini }: { d: VenteBde; feuilles: Feuill
         </table>
       </div>
       <div className="verdict oui">
-        <p><b>{lu.lignes.length} paiements lus, {prixLisible(lu.total)}.</b></p>
+        <p><b>{lu.lignes.length} paiement{lu.lignes.length > 1 && 's'} lu{lu.lignes.length > 1 && 's'}, {prixLisible(lu.total)}.</b></p>
         {lu.annonce !== null && lu.annonce !== lu.total && <p>La liste annonce {prixLisible(lu.annonce)} : il y a {prixLisible(Math.abs(lu.annonce - lu.total))} d'écart.</p>}
         {illisibles.length > 0 && <p>{illisibles.length} montant{illisibles.length > 1 ? 's' : ''} illisible{illisibles.length > 1 ? 's' : ''} : {illisibles.slice(0, 3).map((l) => `${l.nom} (« ${l.brut || 'vide'} »)`).join(', ')}.</p>}
         {lu.ignorees.length > 0 && <p>{lu.ignorees.length} ligne{lu.ignorees.length > 1 ? 's' : ''} ignorée{lu.ignorees.length > 1 ? 's' : ''} : {[...new Set(lu.ignorees.map((i) => i.raison))].join(', ')}.</p>}
@@ -106,13 +106,13 @@ export function Importer({ d, fini, annuler }: { d: VenteBde; fini: () => void; 
     <div className="formulaire">
       {outilsDemo && (
         <div className="note-demo">
-          <p><b>N'importe jamais une vraie liste dans la démo.</b> Prends la fausse : elle contient tous les pièges, plus une ligne pour chaque réservation que tu viens de faire, comme si la famille avait payé.</p>
-          <button type="button" className="bouton" onClick={() => lire(outilsDemo!.fausseListe())}>Charger la fausse liste</button>
+          <p><b>N'importe jamais une vraie liste dans la démo.</b> Prends la fausse : {d.vente.genre === 'pulls' ? 'elle contient tous les pièges, plus une ligne' : 'elle contient une ligne'} pour chaque réservation que tu viens de faire, comme si la famille avait payé.</p>
+          <button type="button" className="bouton" onClick={() => lire(outilsDemo!.fausseListe(d.vente.id))}>Charger la fausse liste</button>
           <details className="plus">
             <summary>Essayer avec un fichier ou un copier-coller</summary>
             <div className="pile">
-              <Copier texte={outilsDemo.fausseListe()} nom="Copier la fausse liste" />
-              <button type="button" className="bouton second" onClick={() => telecharger('fausse-liste.csv', outilsDemo!.fausseListe())}>Télécharger en CSV</button>
+              <Copier texte={outilsDemo.fausseListe(d.vente.id)} nom="Copier la fausse liste" />
+              <button type="button" className="bouton second" onClick={() => telecharger('fausse-liste.csv', outilsDemo!.fausseListe(d.vente.id))}>Télécharger en CSV</button>
               <a className="bouton second" href={`${import.meta.env.BASE_URL}exemples/fausse-liste.xlsx`} download>Télécharger en Excel<small>sans tes réservations</small></a>
             </div>
           </details>

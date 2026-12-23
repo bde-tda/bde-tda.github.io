@@ -74,9 +74,11 @@ const FERIES: Jour[] = ['2026-11-11', '2027-03-29', '2027-05-17']
 
 /** Peut-on jouer ce midi-là ? Ni mercredi, ni week-end, ni vacances, ni jour férié. */
 export function midiPossible(j: Jour): boolean {
-  if (!['lundi', 'mardi', 'jeudi', 'vendredi'].includes(nomDuJour(j))) return false
-  return !FERIES.includes(j) && !VACANCES.some(([debut, reprise]) => j >= debut && j < reprise)
+  return nomDuJour(j) !== 'mercredi' && jourDeCours(j)
 }
+
+/** Du lundi au vendredi, hors vacances et jours fériés. */
+export const jourDeCours = (j: Jour): boolean => !['samedi', 'dimanche'].includes(nomDuJour(j)) && !FERIES.includes(j) && !VACANCES.some(([debut, reprise]) => j >= debut && j < reprise)
 
 /** Les prochains midis possibles à partir d'un jour, sur les jours de la semaine choisis. */
 export function prochainsMidis(depuis: Jour, combien: number, semaine: string[]): Jour[] {

@@ -1,10 +1,13 @@
 import { etatVente } from '../etats.ts'
 import type { Centimes, Commande, CommandeSaisie, EtatCommande, Jour, Paiement, Produit, Vente } from '../types.ts'
+import { erreurPour, rangerPour } from './evenements.ts'
 import { cleEleve } from './noms.ts'
 
 export const NOMS_ETATS_COMMANDE: Record<EtatCommande, string> = {
   reservee: 'Réservé', payee: 'Payé', commandee: 'Commandé au fournisseur', arrivee: 'Arrivé', remise: 'Remis', annulee: 'Annulé',
 }
+/** Une rose est livrée, un pull est remis. */
+export const nomEtat = (e: EtatCommande, genre: Vente['genre']) => (e === 'remise' && genre === 'evenement' ? 'Livré' : NOMS_ETATS_COMMANDE[e])
 export const ORDRE_ETATS: EtatCommande[] = ['reservee', 'payee', 'commandee', 'arrivee', 'remise', 'annulee']
 
 export const montantDe = (c: Commande): Centimes => c.prix * c.quantite
@@ -39,7 +42,7 @@ export function resumer(commandes: Commande[], paiements: Paiement[]): Resume {
 
 /** Même élève, même pull : peut-être envoyé deux fois. Dit seulement au BDE. */
 export const estUnDouble = (c: Commande, toutes: Commande[]) =>
-  c.etat !== 'annulee' && toutes.some((x) => x.id !== c.id && x.etat !== 'annulee' && x.taille === c.taille && x.couleur === c.couleur && x.produitId === c.produitId && cleEleve(x) === cleEleve(c))
+  !c.pour && c.etat !== 'annulee' && toutes.some((x) => x.id !== c.id && x.etat !== 'annulee' && x.taille === c.taille && x.couleur === c.couleur && x.produitId === c.produitId && cleEleve(x) === cleEleve(c))
 
 /** Le nombre de pulls par couleur et par taille. */
 export function tableauTailles(commandes: Commande[], p: Produit): { tailles: string[]; lignes: { couleur: string; nombres: number[]; total: number }[]; total: number } {
@@ -58,7 +61,7 @@ const NOM = /^\p{L}[\p{L} '’-]*$/u
 const MAIL = /^[^\s@<>,;:"()[\]\\]+@[^\s@<>,;:"()[\]\\]+\.[a-z]{2,}$/i
 const espaces = (s: string) => s.replace(/\s+/g, ' ').trim()
 
-export const rangerSaisie = (s: CommandeSaisie): CommandeSaisie => ({ ...s, prenom: espaces(s.prenom), nom: espaces(s.nom), mail: s.mail.trim() })
+export const rangerSaisie = (s: CommandeSaisie, p?: Produit): CommandeSaisie => ({ ...s, pour: p?.destinataire && s.pour ? rangerPour(s.pour, p) : null, prenom: espaces(s.prenom), nom: espaces(s.nom), mail: s.mail.trim() })
 
 /** Lettres seulement : sinon on pourrait faire envoyer une pub par le BDE, en l'écrivant dans « Prénom ». */
 export function erreurSaisie(s: CommandeSaisie, p: Produit, classes: string[], mailFacultatif = false): string {
@@ -69,13 +72,13 @@ export function erreurSaisie(s: CommandeSaisie, p: Produit, classes: string[], m
   if ([s.prenom, s.nom].some((x) => x.length > 40 || !NOM.test(x))) return 'Le prénom et le nom ne contiennent que des lettres.'
   if (!classes.includes(s.classe)) return 'Choisis ta classe.'
   if (!(mailFacultatif && s.mail === '') && (s.mail.length > 100 || !MAIL.test(s.mail))) return "L'adresse mail n'est pas complète. Exemple : camille@exemple.fr"
-  return ''
+  return p.destinataire ? erreurPour(s.pour, classes) : ''
 }
 
 export const reservationsOuvertes = (v: Vente, p: Produit | undefined, aujourdhui: Jour) => etatVente(v, aujourdhui) === 'ouverte' && p !== undefined && p.prix !== null
 
-/** Jusqu'à la date limite, tant que le pull n'est pas parti chez le fournisseur. */
-export const modifiable = (c: Commande, v: Vente, aujourdhui: Jour) => aujourdhui <= v.limitePaiement && (c.etat === 'reservee' || c.etat === 'payee')
+/** Jusqu'à la date limite, tant que le pull n'est pas parti chez le fournisseur et que l'étiquette n'est pas imprimée. */
+export const modifiable = (c: Commande, v: Vente, aujourdhui: Jour) => aujourdhui <= v.limitePaiement && (c.etat === 'reservee' || c.etat === 'payee') && !c.etiquette
 
 /* ---------- Exports ---------- */
 

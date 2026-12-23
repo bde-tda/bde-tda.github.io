@@ -66,7 +66,7 @@ export function lesEleves(commandes: Commande[]): Eleve[] {
 
 const enAttente = (e: Eleve) => e.commandes.filter((c) => c.etat === 'reservee')
 const somme = (n: Centimes[]) => n.reduce((a, b) => a + b, 0)
-const detail = (c: Commande) => [c.numero, c.quantite > 1 ? `${c.quantite} pulls` : '', c.couleur.toLowerCase(), c.taille].filter(Boolean).join(', ')
+const detail = (c: Commande) => [c.numero, c.quantite > 1 ? `${c.quantite} articles` : '', c.couleur.toLowerCase(), c.taille].filter(Boolean).join(', ')
 const leNom = (e: Eleve) => `${e.prenom} ${e.nom}, ${e.classe}`
 
 interface Personne { cles: string[]; nom: string; classe: string; lignes: LigneListe[] }
@@ -170,7 +170,7 @@ export function comparer(commandes: Commande[], paiements: Paiement[], liste: Li
       continue
     }
     if (!e) {
-      r.sansReservation.push(cas('sans-reservation', `${paye} sans réserver.`, [], [{ texte: 'Pas pour un pull', conseillee: false, parts: [], reste: 'hors-sujet' }]))
+      r.sansReservation.push(cas('sans-reservation', `${paye} sans réserver.`, [], [{ texte: 'Pas pour cette vente', conseillee: false, parts: [], reste: 'hors-sujet' }]))
       continue
     }
 

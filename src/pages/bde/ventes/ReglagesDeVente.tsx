@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { Champ, Confirmer, Nombre, Probleme, useAction } from '../../../composants/Champs.tsx'
 import { useFichier, Vue3D } from '../../../composants/Pull.tsx'
+import { reduire } from '../../../image.ts'
 import { lireMontant } from '../../../domaine/boutique/noms.ts'
 import { prixLisible } from '../../../domaine/etats.ts'
 import type { LigneGuide } from '../../../domaine/types.ts'
@@ -10,17 +11,6 @@ import type { ReglagesVente, VenteBde } from '../../../stockage/contrat.ts'
 import { outilsDemo, stockage } from '../../../stockage/index.ts'
 
 const g = stockage.bde.ventes
-
-/** Réduit la photo. La redessiner enlève aussi le lieu et la date cachés dans le fichier. */
-async function reduire(f: File): Promise<Blob> {
-  const image = await createImageBitmap(f)
-  const echelle = Math.min(1, 1200 / Math.max(image.width, image.height))
-  const toile = document.createElement('canvas')
-  toile.width = Math.round(image.width * echelle)
-  toile.height = Math.round(image.height * echelle)
-  toile.getContext('2d')!.drawImage(image, 0, 0, toile.width, toile.height)
-  return new Promise((oui, non) => toile.toBlob((b) => (b ? oui(b) : non(new Error('image'))), 'image/jpeg', 0.82))
-}
 
 function Vignette({ id, n, retirer, avancer }: { id: string; n: number; retirer: () => void; avancer?: () => void }) {
   const adresse = useFichier(id)

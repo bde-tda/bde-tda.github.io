@@ -7,8 +7,9 @@ import { copyFile, mkdir } from 'node:fs/promises'
 
 const adresses = [
   'matchs', 'tournois', 'boutique', 'pulls', 'commande', 'donnees', 'envois', 'presentation',
-  'mon-equipe', 'bde', 'bde/tournois', 'bde/tournois/nouveau', 'bde/feuille', 'bde/ventes', 'bde/reglages',
+  'mon-equipe', 'bde', 'bde/tournois', 'bde/tournois/nouveau', 'bde/feuille', 'bde/ventes', 'bde/ventes/nouveau', 'bde/reglages',
   ...['', '/commandes', '/paiements', '/distribution', '/mails', '/reglages'].map((o) => `bde/ventes/pulls${o}`),
+  ...['saint-valentin', 'noel'].flatMap((v) => ['', '/commandes', '/stand', '/mots', '/livraison', '/mails', '/reglages', '/imprimer/etiquettes', '/imprimer/liste'].map((o) => `bde/ventes/${v}${o}`)),
   // Pages des exemples de la démo
   'vente/saint-valentin-2027', 'tournois/basket-printemps/inscription',
   ...['foot-hiver', 'basket-printemps', 'foot-rentree'].flatMap((t) => ['', '/infos', '/matchs', '/arbre', '/stats', ...(t === 'foot-rentree' ? [] : ['/poules'])].map((o) => `tournois/${t}${o}`)),

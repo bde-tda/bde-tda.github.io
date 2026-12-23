@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { enCsv } from '../src/domaine/boutique/commandes.ts'
 import { lireExcel } from '../src/domaine/boutique/excel.ts'
 import { decoder, devinerColonnes, interpreter, lireTexte, semblesComplete } from '../src/domaine/boutique/liste.ts'
-import { motsInconnus, remplir, TEXTES } from '../src/domaine/boutique/mails.ts'
+import { mailsDe, motsInconnus, remplir, texteOrigine, TEXTES } from '../src/domaine/boutique/mails.ts'
 import { cleClasse, lireDate, lireMontant, lireNom, memeNom } from '../src/domaine/boutique/noms.ts'
-import type { CommandeSaisie, LigneListe } from '../src/domaine/types.ts'
+import type { CommandeSaisie, LigneListe, NomMail } from '../src/domaine/types.ts'
 import { CLASSES } from '../src/stockage/demo/exemples.ts'
 import { creerStockageDemo } from '../src/stockage/demo/stockageDemo.ts'
 import { fauxCasier, valeur } from './outils.ts'
@@ -318,7 +318,9 @@ describe('mails et exports', () => {
     expect(remplir({ objet: '', texte: '{taille}' }, mots).manque).toEqual(['taille'])
   })
   it('refuse un mot mal recopié', async () => {
-    for (const [m, t] of Object.entries(TEXTES)) expect(motsInconnus(t, m as keyof typeof TEXTES)).toEqual([])
+    const vente = (await site().s.bde.listerVentes())
+    const tous = (Object.keys(TEXTES) as NomMail[])
+    for (const v of valeur(vente)) for (const m of v.genre === 'pulls' ? mailsDe(v) : tous.filter((x) => x !== 'arrivee')) expect([m, motsInconnus(texteOrigine(v.genre, m), m, v.genre)]).toEqual([m, []])
     const { b } = site()
     expect((await b.ecrireMail('pulls', 'relance', { objet: 'x', texte: 'Salut {prenom}' })).ok).toBe(false)
     valeur(await b.ecrireMail('pulls', 'relance', { objet: 'x', texte: 'Salut {prénom}' }))

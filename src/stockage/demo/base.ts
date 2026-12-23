@@ -30,4 +30,4 @@ export interface BaseDemo {
 }
 
 /** À augmenter dès que les exemples ou la forme des données changent : les exemples sont alors rechargés. */
-export const VERSION = 5
+export const VERSION = 6

@@ -67,7 +67,7 @@ export function Stats({ t: { tournoi, stats } }: { t: TournoiComplet }) {
   const { unite } = tournoi.regles
   const s = (n: number) => `${n} ${unite}${n > 1 ? 's' : ''}`
   if (stats.total === 0) return <p className="lieu">Pas encore de {unite} marqué.</p>
-  const moyenne = (l: LigneStat) => ({ fort: nombre(l.total / l.matchs), petit: `${s(l.total)} en ${l.matchs} matchs` })
+  const moyenne = (l: LigneStat) => ({ fort: nombre(l.total / l.matchs), petit: `${s(l.total)} en ${l.matchs} match${l.matchs > 1 ? 's' : ''}` })
   return (
     <>
       {stats.buteurs.length > 0 && (
@@ -75,7 +75,7 @@ export function Stats({ t: { tournoi, stats } }: { t: TournoiComplet }) {
       )}
       {stats.attribues < stats.total && <p className="lieu">{stats.attribues} {unite}s attribués sur {stats.total}.</p>}
       {stats.attaque.length > 0 && <Liste titre="Meilleure attaque" lignes={stats.attaque} detail={moyenne} />}
-      {stats.defense.length > 0 && <Liste titre="Meilleure défense" lignes={stats.defense} detail={(l) => ({ ...moyenne(l), petit: `${s(l.total)} encaissé${l.total > 1 ? 's' : ''} en ${l.matchs} matchs` })} />}
+      {stats.defense.length > 0 && <Liste titre="Meilleure défense" lignes={stats.defense} detail={(l) => ({ ...moyenne(l), petit: `${s(l.total)} encaissé${l.total > 1 ? 's' : ''} en ${l.matchs} match${l.matchs > 1 ? 's' : ''}` })} />}
       <p className="lieu">
         Attaque et défense : en moyenne par match, à partir de 2 matchs joués. Les forfaits et les tirs au but ne comptent pas.
         {stats.aAttendre.length > 0 && ` Pas encore assez de matchs : ${stats.aAttendre.join(', ')}.`}

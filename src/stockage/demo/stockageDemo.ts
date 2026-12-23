@@ -2,7 +2,8 @@ import type { OutilsDemo, Reponse, Stockage } from '../contrat.ts'
 import { VERSION, type BaseDemo } from './base.ts'
 import { gestionVentes, outilsBoutique, resumeVentes, ventesPubliques } from './boutiqueDemo.ts'
 import { creerExemples, elevesInventes } from './exemples.ts'
-import { exempleCommande, fausseListe } from './exemplesBoutique.ts'
+import { gestionEvenements } from './evenementsDemo.ts'
+import { exempleCommande, exemplePour, fausseListe } from './exemplesBoutique.ts'
 import { viderFichiers } from './fichiers.ts'
 import { gestionTournois, inventerScores, resumeBde, tournoisPublics } from './tournoisDemo.ts'
 
@@ -78,6 +79,7 @@ export function creerStockageDemo(casier: Casier | null, adresseSite = 'https://
       },
       tournois: gestionTournois(lire, modifier),
       ventes: gestionVentes(lire, modifier, outils),
+      evenements: gestionEvenements(modifier, outils),
       listerVentes: async () => oui(lire().ventes),
       activerVente: async (id, active) =>
         modifier((base) => {
@@ -111,7 +113,8 @@ export function creerStockageDemo(casier: Casier | null, adresseSite = 'https://
       }),
       inventerScores: async () => modifier((base) => oui(inventerScores(base))),
       exempleCommande: () => exempleCommande(lire()),
-      fausseListe: () => fausseListe(lire()),
+      fausseListe: (vente) => fausseListe(lire(), vente),
+      exemplePour: () => exemplePour(lire()),
       boiteDEnvoi: async () => oui(lire().mails),
       enregistrementPossible: () => enregistre,
     },

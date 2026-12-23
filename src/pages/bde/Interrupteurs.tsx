@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { Lu } from '../../composants/Communs.tsx'
 import { jourLong } from '../../domaine/dates.ts'
 import { etatVente } from '../../domaine/etats.ts'
@@ -33,6 +34,22 @@ function cequeVoitUnEleve(v: Vente, aujourdhui: Jour): string {
   }
 }
 
+/** L'interrupteur d'un événement, et de quoi le montrer sans attendre sa date de début. */
+export function UnEvenement({ v, nom = v.nom }: { v: Vente; nom?: string }) {
+  const { aujourdhui } = useSite()
+  const etat = etatVente(v, aujourdhui)
+  const [erreur, setErreur] = useState('')
+  const maintenant = async () => { const r = await stockage.bde.evenements.regler(v.id, { ...v, debut: aujourdhui }); setErreur(r.ok ? '' : r.message) }
+  return (
+    <>
+      <Interrupteur nom={nom} actif={v.active} detail={cequeVoitUnEleve(v, aujourdhui)} changer={(a) => stockage.bde.activerVente(v.id, a)} />
+      {etat === 'programmee' && <li className="sous-interrupteur"><button type="button" className="bouton second" onClick={() => void maintenant()}>Le montrer dès maintenant</button>{erreur && <p className="alerte">{erreur}</p>}</li>}
+      {v.active && etat === 'finie' && <li className="sous-interrupteur"><p>Pour le montrer à nouveau, <Link to={`/bde/ventes/${v.id}/reglages`}>change ses dates</Link>.</p></li>}
+    </>
+  )
+}
+export const EtatEvenement = ({ v }: { v: Vente }) => <ul className="interrupteurs etat-evenement"><UnEvenement v={v} nom="Montrer aux élèves" /></ul>
+
 export function InterrupteursVentes() {
   const { reglages, aujourdhui } = useSite()
   const ventes = useLecture('ventes-bde', () => stockage.bde.listerVentes())
@@ -48,7 +65,7 @@ export function InterrupteursVentes() {
                 changer={(a) => stockage.reglages.activerPartie('pulls', a)}
               />
             ) : (
-              <Interrupteur key={v.id} nom={v.nom} actif={v.active} detail={cequeVoitUnEleve(v, aujourdhui)} changer={(a) => stockage.bde.activerVente(v.id, a)} />
+              <UnEvenement key={v.id} v={v} />
             ),
           )}
         </ul>

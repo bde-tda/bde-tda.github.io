@@ -24,7 +24,8 @@ export function Donnees() {
       <p>Il n'ouvrira qu'avec l'accord du lycée. Voici ce qui est prévu :</p>
       <ul>
         <li><b>Visible par tous :</b> le prénom, l'initiale et la classe des joueurs, après validation du BDE.</li>
-        <li><b>Privé :</b> le nom complet et l'adresse mail, demandés seulement pour une réservation. La liste des paiements envoyée par le lycée. Seuls les membres du BDE autorisés les voient.</li>
+        <li><b>Privé :</b> le nom complet et l'adresse mail, demandés seulement pour une réservation. Pour une rose ou un chocolat : le prénom, l'initiale et la classe de la personne qui reçoit, et le petit mot. La liste des paiements envoyée par le lycée. Seuls les membres du BDE autorisés les voient.</li>
+        <li><b>« Anonyme » :</b> la personne qui reçoit ne sait pas qui envoie. Le BDE le sait, et il relit chaque petit mot avant la livraison.</li>
         <li><b>Jamais demandé :</b> une photo d'élève, un numéro de téléphone, un identifiant École Directe.</li>
         <li><b>Effacé :</b> les joueurs 30 jours après la finale, les petits mots 7 jours après la livraison, les commandes 30 jours après la distribution. Ces durées restent à valider par le lycée.</li>
       </ul>

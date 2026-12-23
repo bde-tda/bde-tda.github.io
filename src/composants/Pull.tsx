@@ -56,14 +56,14 @@ export function GuideTailles({ p }: { p: Produit }) {
 export function ChoixPull({ p, couleur, taille, changer }: { p: Produit; couleur: string; taille: string; changer: (x: { couleur?: string; taille?: string }) => void }) {
   return (
     <>
-      <fieldset className="options">
+      {p.couleurs.length > 0 && <fieldset className="options">
         <legend>Couleur</legend>
         <div className="couleurs">{p.couleurs.map((c) => <button key={c.nom} type="button" aria-pressed={c.nom === couleur} onClick={() => changer({ couleur: c.nom })}><i style={{ background: c.teinte }} aria-hidden="true" />{c.nom}</button>)}</div>
-      </fieldset>
-      <fieldset className="options">
+      </fieldset>}
+      {p.tailles.length > 0 && <fieldset className="options">
         <legend>Taille</legend>
         <div className="tailles">{p.tailles.map((t) => <button key={t} type="button" aria-pressed={t === taille} onClick={() => changer({ taille: t })}>{t}</button>)}</div>
-      </fieldset>
+      </fieldset>}
     </>
   )
 }

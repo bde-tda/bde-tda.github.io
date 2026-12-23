@@ -193,6 +193,10 @@ export interface Produit {
   photos: string[]
   /** Un fichier .glb. Vide : la vue 3D reste cachée et rien n'est téléchargé. */
   modele3d: string | null
+  /** Options des événements. */
+  destinataire: boolean
+  mot: boolean
+  anonymeOk: boolean
 }
 
 export interface Vente {
@@ -212,6 +216,10 @@ export interface Vente {
   livraison: Jour | null
   /** Comment payer : le chemin sur École Directe, ou le lieu et l'heure au lycée. */
   explication: string
+  /** Seulement pour un événement qui a un produit à payer sur École Directe. */
+  explicationEcole: string
+  /** Numéro de fichier. */
+  image: string | null
   produits: Produit[]
 }
 
@@ -220,6 +228,13 @@ export type CouleurEvenement = 'rose' | 'rouge' | 'dore' | 'vert' | 'bleu' | 'pe
 /* ---------- Commandes : tout ce qui suit est privé ---------- */
 
 export type EtatCommande = 'reservee' | 'payee' | 'commandee' | 'arrivee' | 'remise' | 'annulee'
+
+/** Un mot refusé puis jamais réécrit part sans mot. */
+export type EtatMot = 'aucun' | 'a-relire' | 'accepte' | 'a-corriger'
+
+/** `signe: null` : l'élève n'a pas encore choisi. Rien n'est coché d'avance. */
+export interface PourSaisie { prenom: string; initiale: string; classe: string; mot: string; signe: boolean | null }
+export interface Pour extends PourSaisie { signe: boolean; etatMot: EtatMot; raisonMot: string }
 
 export interface Trace { le: Jour; heure: Heure; qui: 'eleve' | 'bde'; texte: string }
 
@@ -255,9 +270,12 @@ export interface Commande {
   confirmeLe: Jour | null
   rembourseLe: Jour | null
   historique: Trace[]
+  pour: Pour | null
+  /** Numéro imprimé sur l'étiquette. Vide tant qu'elle n'est pas imprimée. */
+  etiquette: string
 }
 
-export interface CommandeSaisie { prenom: string; nom: string; classe: string; mail: string; taille: string; couleur: string; quantite: number }
+export interface CommandeSaisie { prenom: string; nom: string; classe: string; mail: string; taille: string; couleur: string; quantite: number; /** Absent : le premier produit. */ produitId?: string; pour?: PourSaisie | null }
 
 export interface Part { commande: string; montant: Centimes }
 
@@ -269,7 +287,8 @@ export interface Paiement {
   cle: string
   nom: string
   classe: string
-  origine: 'liste' | 'main'
+  origine: 'liste' | 'main' | 'stand'
+  moyen?: 'especes' | 'carte'
   montant: Centimes
   date: Jour | null
   le: Jour
@@ -293,6 +312,6 @@ export interface ListeRecue {
   liens: Record<string, string | null>
 }
 
-export type NomMail = 'reservation' | 'modifiee' | 'relance' | 'paiement' | 'arrivee' | 'annulee'
+export type NomMail = 'reservation' | 'modifiee' | 'relance' | 'paiement' | 'arrivee' | 'annulee' | 'place-reservation' | 'place-relance' | 'place-paiement' | 'mot'
 export interface TexteMail { objet: string; texte: string }
 export interface Mail extends TexteMail { id: string; venteId: string; commande: string; numero: string; modele: NomMail; a: string; le: Jour; heure: Heure }

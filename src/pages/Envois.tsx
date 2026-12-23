@@ -27,7 +27,7 @@ export function Envois() {
       <Titre onglet="Boîte d'envoi (démo)">Boîte d'envoi (démo)</Titre>
       <p className="chapeau">Aucun mail ne part de la démo. Ceux qui seraient partis s'affichent ici.</p>
       <Lu de={lecture}>
-        {(mails) => mails.length === 0 ? <Vide titre="Aucun mail pour l'instant."><Link className="bouton" to="/pulls">Réserver un pull</Link></Vide> : (
+        {(mails) => mails.length === 0 ? <Vide titre="Aucun mail pour l'instant."><Link className="bouton" to="/boutique">Voir la boutique</Link></Vide> : (
           <ul className="mails">
             {mails.map((m, i) => (
               <li key={m.id}>

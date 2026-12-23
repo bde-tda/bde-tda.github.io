@@ -43,6 +43,9 @@ export function vainqueur(m: Match): 'a' | 'b' | null {
   return null
 }
 
+/** « 1 commande », « 3 commandes ». */
+export const pluriel = (n: number, un: string, des = `${un}s`): string => `${n} ${n > 1 ? des : un}`
+
 /** 3500 → « 35 € », 350 → « 3,50 € ». Prix vide → « Prix bientôt disponible ». */
 export function prixLisible(c: Centimes | null): string {
   if (c === null) return 'Prix bientôt disponible'

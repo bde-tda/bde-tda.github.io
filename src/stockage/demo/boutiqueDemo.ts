@@ -1,17 +1,18 @@
 import { cleEleve, clePersonne } from '../../domaine/boutique/noms.ts'
 import { dejaPaye, erreurSaisie, modifiable, montantDe, numeroSuivant, rangerSaisie, remboursements, resteAPayer, reservationsOuvertes, resumer } from '../../domaine/boutique/commandes.ts'
 import { comparer, type Cas, type Comparaison, type ReponseCas } from '../../domaine/boutique/comparer.ts'
-import { motsDe, motsInconnus, remplir, TEXTES } from '../../domaine/boutique/mails.ts'
+import { compter, enPour, erreurPour, motCorrigeable, optionsDe, pretALivrer, rangerPour, restant, signature } from '../../domaine/boutique/evenements.ts'
+import { motsDe, motsInconnus, remplir, textesOrigine } from '../../domaine/boutique/mails.ts'
 import { ajouterJours, jourLong } from '../../domaine/dates.ts'
 import { prixLisible, venteVisible } from '../../domaine/etats.ts'
 import { signesAuHasard } from '../../domaine/tournoi/inscription.ts'
-import type { Commande, CommandeSaisie, NomMail, Paiement, Vente } from '../../domaine/types.ts'
+import type { Commande, CommandeSaisie, NomMail, Paiement, Produit, Vente } from '../../domaine/types.ts'
 import type { Envoi, GestionVentes, Reponse, ResumeBde, Stockage } from '../contrat.ts'
 import type { BaseDemo } from './base.ts'
 import { adresseDuFichier, rangerFichier } from './fichiers.ts'
 
-type Lire = () => BaseDemo
-type Modifier = <T>(action: (base: BaseDemo) => Reponse<T>) => Reponse<T>
+export type Lire = () => BaseDemo
+export type Modifier = <T>(action: (base: BaseDemo) => Reponse<T>) => Reponse<T>
 
 const oui = <T>(valeur: T): Reponse<T> => ({ ok: true, valeur })
 const fait = oui(null)
@@ -20,30 +21,37 @@ const introuvable = (message: string): Reponse<never> => ({ ok: false, motif: 'i
 const LIEN_MORT = "Ce lien n'ouvre aucune commande."
 
 const heure = () => new Date().toTimeString().slice(0, 5)
-const tracer = (base: BaseDemo, c: Commande, qui: 'eleve' | 'bde', texte: string) => void c.historique.push({ le: base.aujourdhui, heure: heure(), qui, texte })
+export const tracer = (base: BaseDemo, c: Commande, qui: 'eleve' | 'bde', texte: string) => void c.historique.push({ le: base.aujourdhui, heure: heure(), qui, texte })
 const deLaVente = (base: BaseDemo, id: string) => ({ commandes: base.commandes.filter((c) => c.venteId === id), paiements: base.paiements.filter((p) => p.venteId === id) })
-const textesDe = (base: BaseDemo, id: string) => ({ ...TEXTES, ...base.textes[id] })
+const textesDe = (base: BaseDemo, v: Vente) => ({ ...textesOrigine(v.genre), ...base.textes[v.id] })
+const produitDe = (v: Vente, id: string | undefined) => (id === undefined ? v.produits[0] : v.produits.find((p) => p.id === id))
+/** Vide s'il y a assez de stock. */
+const manqueStock = (base: BaseDemo, p: Produit, quantite: number) => {
+  const reste = restant(p, base.commandes)
+  return reste === null || reste >= quantite ? '' : reste === 0 ? `« ${p.nom} » : c'est complet.` : `Il ne reste que ${compter(p.nom, reste)}.`
+}
 
 export function outilsBoutique(adresseSite: string) {
   /** Écrit un mail dans la boîte d'envoi. Renvoie les mots sans valeur, si le mail ne peut pas partir. */
-  function poster(base: BaseDemo, v: Vente, c: Commande, modele: NomMail, infos: { lieu?: string; quand?: string } = {}): string[] {
+  function poster(base: BaseDemo, v: Vente, c: Commande, modele: NomMail, infos: { lieu?: string; quand?: string; raison?: string } = {}): string[] {
     if (!c.mail) return []
     const { paiements } = deLaVente(base, v.id)
-    const m = remplir(textesDe(base, v.id)[modele], motsDe(c, v, paiements, { ...infos, lien: `${adresseSite}commande/#${c.secret}`, aujourdhui: base.aujourdhui }))
+    const m = remplir(textesDe(base, v)[modele], motsDe(c, v, paiements, { ...infos, lien: `${adresseSite}commande/#${c.secret}`, aujourdhui: base.aujourdhui }))
     if (m.manque.length === 0)
       base.mails.unshift({ id: crypto.randomUUID(), venteId: v.id, commande: c.id, numero: c.numero, modele, a: c.mail, objet: m.objet, texte: m.texte, le: base.aujourdhui, heure: heure() })
     return m.manque
   }
 
   function creer(base: BaseDemo, v: Vente, s: CommandeSaisie, qui: 'eleve' | 'bde'): Commande {
-    const p = v.produits[0]!
+    const p = produitDe(v, s.produitId)!
+    const { produitId: _, pour, ...eleve } = s
     const c: Commande = {
-      ...s, id: crypto.randomUUID(), venteId: v.id, produitId: p.id, numero: numeroSuivant(v.lettres, deLaVente(base, v.id).commandes), secret: signesAuHasard(24), le: base.aujourdhui,
+      ...eleve, pour: pour ? enPour(pour) : null, etiquette: '', id: crypto.randomUUID(), venteId: v.id, produitId: p.id, numero: numeroSuivant(v.lettres, deLaVente(base, v.id).commandes), secret: signesAuHasard(24), le: base.aujourdhui,
       prix: p.prix!, paiement: p.paiement, etat: 'reservee', raison: '', note: '', veutAnnuler: false, acceptee: false, lot: null, relanceLe: null, confirmeLe: null, rembourseLe: null, historique: [],
     }
     tracer(base, c, qui, qui === 'eleve' ? 'Réservation' : 'Commande ajoutée par le BDE')
     base.commandes.push(c)
-    poster(base, v, c, 'reservation')
+    poster(base, v, c, c.paiement === 'sur-place' ? 'place-reservation' : 'reservation')
     return c
   }
 
@@ -58,19 +66,20 @@ export function outilsBoutique(adresseSite: string) {
 }
 
 /** Range l'argent d'un paiement, et passe en « payée » les commandes complètes. */
-function encaisser(base: BaseDemo, p: Omit<Paiement, 'id' | 'le' | 'rembourseLe' | 'garde'>, origine: string, accepter = false) {
+export function encaisser(base: BaseDemo, p: Omit<Paiement, 'id' | 'le' | 'rembourseLe' | 'garde'>, origine: string, accepter = false) {
   base.paiements.push({ ...p, id: crypto.randomUUID(), le: base.aujourdhui, rembourseLe: null, garde: false })
   for (const part of p.parts) {
     const c = base.commandes.find((x) => x.id === part.commande)!
     if (accepter) c.acceptee = true
     const reste = resteAPayer(c, base.paiements)
     if (reste === 0 && c.etat === 'reservee') { c.etat = 'payee'; c.veutAnnuler = false }
+    if (p.origine === 'stand') c.confirmeLe = base.aujourdhui
     tracer(base, c, 'bde', `${reste === 0 ? 'Payé' : 'Paiement partiel'}, ${prixLisible(part.montant)} (${origine})${accepter ? ', accepté comme ça' : ''}`)
   }
 }
 
 /** Retire une commande des paiements qui la règlent : cet argent redevient « à traiter ». */
-function detacher(base: BaseDemo, c: Commande) {
+export function detacher(base: BaseDemo, c: Commande) {
   for (const p of base.paiements) {
     for (const x of p.parts.filter((y) => y.commande === c.id)) p.montant -= x.montant
     p.parts = p.parts.filter((x) => x.commande !== c.id)
@@ -82,7 +91,7 @@ function comparaisonDe(base: BaseDemo, v: Vente): Comparaison | null {
   const liste = base.listes[v.id]
   if (!liste) return null
   const { commandes, paiements } = deLaVente(base, v.id)
-  return comparer(commandes, paiements, liste, v.limitePaiement)
+  return comparer(commandes.filter((c) => c.paiement === 'ecole-directe'), paiements.filter((p) => p.origine !== 'stand'), liste, v.limitePaiement)
 }
 
 const ORIGINE = 'liste de la comptable'
@@ -111,17 +120,18 @@ export function ventesPubliques(lire: Lire, modifier: Modifier, o: ReturnType<ty
       return oui(base.ventes.filter((v) => venteVisible(v, base.reglages, base.aujourdhui)))
     },
     lire: async (slug) => {
-      const v = visible(lire(), slug)
-      return v ? oui(v) : introuvable("Cette vente n'est pas ouverte.")
+      const base = lire()
+      const v = visible(base, slug)
+      return v ? oui({ ...v, restant: Object.fromEntries(v.produits.map((p) => [p.id, restant(p, base.commandes)])) }) : introuvable("Cette vente n'est pas ouverte.")
     },
     reserver: async (slug, saisie, piege) => {
       if (piege) return refus("L'envoi n'a pas marché. Réessaie.")
       return modifier((base) => {
         const v = visible(base, slug)
-        const p = v?.produits[0]
+        const p = v && produitDe(v, saisie.produitId)
         if (!v || !p || !reservationsOuvertes(v, p, base.aujourdhui)) return refus('Les réservations sont fermées.')
-        const s = rangerSaisie(saisie)
-        const erreur = erreurSaisie(s, p, base.reglages.classes)
+        const s = rangerSaisie(saisie, p)
+        const erreur = erreurSaisie(s, p, base.reglages.classes) || manqueStock(base, p, s.quantite)
         if (erreur) return refus(erreur)
         const c = o.creer(base, v, s, 'eleve')
         base.enDirect.push(c.id)
@@ -135,9 +145,9 @@ export function ventesPubliques(lire: Lire, modifier: Modifier, o: ReturnType<ty
       const { c, v } = x
       const arrivee = c.etat === 'arrivee' ? base.mails.find((m) => m.commande === c.id && m.modele === 'arrivee') : undefined
       return oui({
-        vente: v, produit: v.produits.find((p) => p.id === c.produitId)!, montant: montantDe(c), reste: resteAPayer(c, base.paiements), modifiable: modifiable(c, v, base.aujourdhui),
+        vente: v, produit: v.produits.find((p) => p.id === c.produitId)!, montant: montantDe(c), reste: resteAPayer(c, base.paiements), modifiable: modifiable(c, v, base.aujourdhui), motCorrigeable: motCorrigeable(c, v, base.aujourdhui), signature: signature(c),
         retrait: arrivee?.texte.split('\n').find((l) => l.startsWith('Viens')) ?? '',
-        commande: { numero: c.numero, prenom: c.prenom, mail: c.mail, taille: c.taille, couleur: c.couleur, quantite: c.quantite, etat: c.etat, raison: c.raison, veutAnnuler: c.veutAnnuler, secret: c.secret },
+        commande: { pour: c.pour, paiement: c.paiement, etiquette: c.etiquette, numero: c.numero, prenom: c.prenom, mail: c.mail, taille: c.taille, couleur: c.couleur, quantite: c.quantite, etat: c.etat, raison: c.raison, veutAnnuler: c.veutAnnuler, secret: c.secret },
       })
     },
     modifierCommande: async (secret, taille, couleur) => modifier((base) => {
@@ -146,12 +156,31 @@ export function ventesPubliques(lire: Lire, modifier: Modifier, o: ReturnType<ty
       const { c, v } = x
       if (!modifiable(c, v, base.aujourdhui)) return refus('On ne peut plus changer cette commande. Passe voir le BDE.')
       const p = v.produits.find((y) => y.id === c.produitId)!
-      if (!p.tailles.includes(taille) || !p.couleurs.some((y) => y.nom === couleur)) return refus("Ce choix n'existe plus.")
+      if ((p.tailles.length > 0 && !p.tailles.includes(taille)) || (p.couleurs.length > 0 && !p.couleurs.some((y) => y.nom === couleur))) return refus("Ce choix n'existe plus.")
       if (taille === c.taille && couleur === c.couleur) return fait
-      tracer(base, c, 'eleve', `Changement : ${c.couleur.toLowerCase()} ${c.taille} devient ${couleur.toLowerCase()} ${taille}`)
+      tracer(base, c, 'eleve', `Changement : ${optionsDe(c)} devient ${optionsDe({ couleur, taille })}`)
       c.taille = taille
       c.couleur = couleur
       o.poster(base, v, c, 'modifiee')
+      return fait
+    }),
+    modifierPour: async (secret, saisie) => modifier((base) => {
+      const x = ouvrir(base, secret)
+      if (!x) return introuvable(LIEN_MORT)
+      const { c, v } = x
+      const avant = c.pour
+      if (!avant) return refus("Cette commande n'a pas de destinataire.")
+      const tout = modifiable(c, v, base.aujourdhui)
+      if (!tout && !motCorrigeable(c, v, base.aujourdhui)) return refus('On ne peut plus changer cette commande. Passe voir le BDE.')
+      // Après la limite de paiement, seul un mot refusé se réécrit encore.
+      const pour = rangerPour(tout ? saisie : { ...avant, mot: saisie.mot }, v.produits.find((y) => y.id === c.produitId)!)
+      const erreur = erreurPour(pour, base.reglages.classes)
+      if (erreur) return refus(erreur)
+      if (avant.etatMot === 'a-corriger' && pour.mot === avant.mot && pour.mot) return refus('Change ton petit mot, ou efface-le.')
+      const autrePersonne = pour.prenom !== avant.prenom || pour.initiale !== avant.initiale || pour.classe !== avant.classe
+      if (!autrePersonne && pour.mot === avant.mot) c.pour = { ...avant, signe: pour.signe !== false }
+      else c.pour = enPour(pour)
+      tracer(base, c, 'eleve', [autrePersonne && 'nouveau destinataire', pour.mot !== avant.mot && (pour.mot ? 'petit mot réécrit' : 'petit mot enlevé'), pour.signe !== avant.signe && (pour.signe ? 'envoi signé' : 'envoi anonyme')].filter(Boolean).join(', ') || 'Rien de changé')
       return fait
     }),
     annulerCommande: async (secret, familleAPaye) => modifier((base) => {
@@ -189,7 +218,7 @@ export function gestionVentes(lire: Lire, modifier: Modifier, o: ReturnType<type
       const liste = base.listes[id]
       return oui({
         vente, commandes: commandes.toReversed(), paiements, resume: resumer(commandes, paiements), liste: liste ? { le: liste.le, arreteeAu: liste.arreteeAu, lignes: liste.lignes } : null,
-        comparaison: comparaisonDe(base, vente), remboursements: remboursements(commandes, paiements), textes: textesDe(base, id), bilan: base.bilans[id] ?? null,
+        comparaison: comparaisonDe(base, vente), remboursements: remboursements(commandes, paiements), textes: textesDe(base, vente), bilan: base.bilans[id] ?? null,
       })
     },
     regler: async (id, r) => surVente(id, (base, v) => {
@@ -207,14 +236,14 @@ export function gestionVentes(lire: Lire, modifier: Modifier, o: ReturnType<type
       void base
       return fait
     }),
-    ecrireMail: async (id, modele, t) => surVente(id, (base) => {
+    ecrireMail: async (id, modele, t) => surVente(id, (base, v) => {
       const textes = (base.textes[id] ??= {})
       if (!t) {
         delete textes[modele]
         return fait
       }
       if (!t.objet.trim() || !t.texte.trim()) return refus("Il manque l'objet ou le texte.")
-      const inconnus = motsInconnus(t, modele)
+      const inconnus = motsInconnus(t, modele, v.genre)
       if (inconnus.length > 0) return refus(`Le site ne connaît pas ${inconnus.map((m) => `{${m}}`).join(', ')}. Choisis dans la liste des mots.`)
       textes[modele] = { objet: t.objet.trim(), texte: t.texte.trim() }
       return fait
@@ -228,10 +257,10 @@ export function gestionVentes(lire: Lire, modifier: Modifier, o: ReturnType<type
     },
 
     ajouterCommande: async (id, saisie, pour) => surVente(id, (base, v) => {
-      const p = v.produits[0]
+      const p = produitDe(v, saisie.produitId)
       if (!p || p.prix === null) return refus("Règle d'abord le prix.")
-      const s = rangerSaisie(saisie)
-      const erreur = erreurSaisie(s, p, base.reglages.classes, true)
+      const s = rangerSaisie(saisie, p)
+      const erreur = erreurSaisie(s, p, base.reglages.classes, true) || manqueStock(base, p, s.quantite)
       if (erreur) return refus(erreur)
       const c = o.creer(base, v, s, 'bde')
       const liste = base.listes[id]
@@ -253,8 +282,8 @@ export function gestionVentes(lire: Lire, modifier: Modifier, o: ReturnType<type
       encaisser(base, { venteId: v.id, cle: clePersonne(`${c.nom} ${c.prenom}`, c.classe), nom: `${c.prenom} ${c.nom}`, classe: c.classe, origine: 'main', montant: reste, date: null, parts: [{ commande: c.id, montant: reste }], reste: null, illisible: false }, `noté à la main : ${note.trim()}`)
       return fait
     }),
-    reculer: async (id) => surCommande(id, (base, c) => {
-      const avant = { payee: 'reservee', commandee: 'payee', arrivee: 'commandee', remise: 'arrivee' } as const
+    reculer: async (id) => surCommande(id, (base, c, v) => {
+      const avant = { payee: 'reservee', commandee: 'payee', arrivee: 'commandee', remise: v.genre === 'evenement' ? 'payee' : 'arrivee' } as const
       if (c.etat === 'reservee' || c.etat === 'annulee') return refus('Cette commande ne peut pas revenir en arrière.')
       if (c.etat === 'payee') {
         detacher(base, c)
@@ -272,9 +301,11 @@ export function gestionVentes(lire: Lire, modifier: Modifier, o: ReturnType<type
       o.annuler(base, v, c, 'bde', raison.trim().slice(0, 140))
       return fait
     }),
-    retablir: async (id) => surCommande(id, (base, c) => {
+    retablir: async (id) => surCommande(id, (base, c, v) => {
       if (c.etat !== 'annulee') return refus("Cette commande n'est pas annulée.")
       if (c.rembourseLe) return refus('Cette commande a été remboursée. Fais-en une nouvelle.')
+      const manque = manqueStock(base, v.produits.find((p) => p.id === c.produitId)!, c.quantite)
+      if (manque) return refus(manque)
       c.raison = ''
       c.etat = c.lot ? 'commandee' : resteAPayer(c, base.paiements) === 0 ? 'payee' : 'reservee'
       tracer(base, c, 'bde', 'Commande rétablie')
@@ -345,7 +376,7 @@ export function gestionVentes(lire: Lire, modifier: Modifier, o: ReturnType<type
       const choisies = base.commandes.filter((c) => c.venteId === id && ids.includes(c.id) && (modele === 'relance' ? c.etat === 'reservee' && (!c.relanceLe || ajouterJours(c.relanceLe, 3) <= base.aujourdhui) : c.etat === 'payee' && !c.confirmeLe))
       const envoi: Envoi = { envoyes: 0, sansAdresse: 0 }
       for (const c of choisies) {
-        const manque = o.poster(base, v, c, modele)
+        const manque = o.poster(base, v, c, c.paiement === 'sur-place' ? `place-${modele}` : modele)
         if (manque.length > 0) return refus(`Le mail ne peut pas partir : il manque {${manque[0]}}.`)
         if (c.mail) envoi.envoyes += 1
         else envoi.sansAdresse += 1
@@ -358,9 +389,11 @@ export function gestionVentes(lire: Lire, modifier: Modifier, o: ReturnType<type
     annulerImpayees: async (id, confirme) => surVente(id, (base, v) => {
       if (base.aujourdhui <= v.limitePaiement) return refus(`Attends la date limite : ${jourLong(v.limitePaiement)}.`)
       const liste = base.listes[id]
-      if (!confirme && (!liste || liste.arreteeAu < v.limitePaiement)) return refus('Il faut une liste de la comptable arrêtée après la date limite.')
+      // Au stand, le BDE note lui-même les paiements : il n'y a pas de liste à attendre.
+      const ecole = base.commandes.some((c) => c.venteId === id && c.etat === 'reservee' && c.paiement === 'ecole-directe')
+      if (!confirme && ecole && (!liste || liste.arreteeAu < v.limitePaiement)) return refus('Il faut une liste de la comptable arrêtée après la date limite.')
       const { paiements, commandes } = deLaVente(base, id)
-      const libres = new Set(comparaisonDe(base, v)?.pasPayees ?? commandes.filter((c) => c.etat === 'reservee').map((c) => c.id))
+      const libres = new Set([...(comparaisonDe(base, v)?.pasPayees ?? commandes.filter((c) => c.etat === 'reservee').map((c) => c.id)), ...commandes.filter((c) => c.etat === 'reservee' && c.paiement === 'sur-place').map((c) => c.id)])
       const aAnnuler = commandes.filter((c) => libres.has(c.id) && !c.veutAnnuler && dejaPaye(c, paiements) === 0)
       for (const c of aAnnuler) o.annuler(base, v, c, 'bde', 'paiement non reçu à la date limite')
       return oui(aAnnuler.length)
@@ -402,26 +435,45 @@ export function gestionVentes(lire: Lire, modifier: Modifier, o: ReturnType<type
     }),
     effacerDonnees: async (id) => surVente(id, (base, v) => {
       const { commandes, paiements } = deLaVente(base, id)
-      const ouvertes = commandes.filter((c) => c.etat !== 'remise' && c.etat !== 'annulee').length
-      if (base.aujourdhui <= v.limitePaiement) return refus('Attends la fin des réservations.')
-      if (ouvertes > 0) return refus(`Il reste ${ouvertes} commande${ouvertes > 1 ? 's' : ''} en cours. Remets les pulls ou annule-les d’abord.`)
+      // Un envoi jamais payé n'est pas livré : après la livraison, il ne bloque plus rien.
+      const abandonnee = (c: Commande) => v.genre === 'evenement' && c.etat === 'reservee' && !paiements.some((p) => p.parts.some((x) => x.commande === c.id))
+      const ouvertes = commandes.filter((c) => c.etat !== 'remise' && c.etat !== 'annulee' && !abandonnee(c)).length
+      if (base.aujourdhui <= (v.livraison ?? v.limitePaiement)) return refus(v.livraison ? 'Attends le lendemain de la livraison.' : 'Attends la fin des réservations.')
+      if (ouvertes > 0) return refus(`Il reste ${ouvertes} commande${ouvertes > 1 ? 's' : ''} en cours. ${v.genre === 'evenement' ? 'Livre-les' : 'Remets les pulls'} ou annule-les d’abord.`)
       const r = resumer(commandes, paiements)
       if (r.aRembourser > 0) return refus('Il reste un remboursement à faire.')
       base.bilans[id] = { le: base.aujourdhui, commandes: r.commandes, articles: r.articles, paye: r.paye }
       base.commandes = base.commandes.filter((c) => c.venteId !== id)
       base.paiements = base.paiements.filter((p) => p.venteId !== id)
       base.mails = base.mails.filter((m) => m.venteId !== id)
-      base.enDirect = []
+      base.enDirect = base.enDirect.filter((x) => base.commandes.some((c) => c.id === x))
       delete base.listes[id]
       return fait
     }),
   }
 }
 
+/** Un événement coupé avant d'avoir commencé ne demande rien : c'est un brouillon. */
+function resumeEvenement(base: BaseDemo, v: Vente): ResumeBde['ventes'] {
+  const { commandes } = deLaVente(base, v.id)
+  const direct = commandes.some((c) => base.enDirect.includes(c.id))
+  if (!v.active && !direct) return []
+  const ligne = (n: number, un: string, des: string, onglet: string) => (n > 0 ? [{ venteId: v.id, nom: v.nom, texte: `${n} ${n > 1 ? des : un}`, onglet }] : [])
+  const jour = base.aujourdhui
+  const r = comparaisonDe(base, v)
+  return [
+    ...ligne(commandes.filter((c) => c.pour?.etatMot === 'a-relire' && (c.etat === 'reservee' || c.etat === 'payee')).length, 'petit mot à relire', 'petits mots à relire', 'mots'),
+    ...ligne((r?.surs.length ?? 0) + (r?.douteux.length ?? 0), 'paiement à traiter', 'paiements à traiter', 'paiements'),
+    ...(jour >= v.finVente && jour <= v.limitePaiement ? ligne(commandes.filter((c) => c.etat === 'reservee').length, 'réservation pas encore payée', 'réservations pas encore payées', commandes.some((c) => c.etat === 'reservee' && c.paiement === 'sur-place') ? 'stand' : 'paiements') : []),
+    ...(jour > v.limitePaiement ? ligne(commandes.filter((c) => pretALivrer(c, v, jour)).length, v.livraison && jour < v.livraison ? 'paquet à préparer' : 'paquet à livrer', v.livraison && jour < v.livraison ? 'paquets à préparer' : 'paquets à livrer', 'livraison') : []),
+  ]
+}
+
 /** Ce qui attend le BDE sur l'écran « Aujourd'hui ». */
 export function resumeVentes(base: BaseDemo): ResumeBde['ventes'] {
-  if (!base.reglages.parties.pulls) return []
-  return base.ventes.filter((v) => v.genre === 'pulls').flatMap((v) => {
+  return base.ventes.flatMap((v) => {
+    if (v.genre === 'evenement') return resumeEvenement(base, v)
+    if (!base.reglages.parties.pulls) return []
     const { commandes } = deLaVente(base, v.id)
     const r = comparaisonDe(base, v)
     const ligne = (n: number, un: string, des: string, onglet: string) => (n > 0 ? [{ venteId: v.id, nom: v.nom, texte: `${n} ${n > 1 ? des : un}`, onglet }] : [])

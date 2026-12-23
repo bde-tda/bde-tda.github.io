@@ -20,6 +20,8 @@ import { Deplacer } from './pages/bde/Deplacer.tsx'
 import { Feuille } from './pages/bde/Feuille.tsx'
 import { ReglagesBde } from './pages/bde/ReglagesBde.tsx'
 import { TournoisBde, VentesBde } from './pages/bde/Listes.tsx'
+import { Imprimer } from './pages/bde/evenements/Imprimer.tsx'
+import { NouvelEvenement } from './pages/bde/evenements/ReglagesEvenement.tsx'
 import { Score } from './pages/bde/Score.tsx'
 import { VenteBde } from './pages/bde/ventes/VenteBde.tsx'
 import { NouveauTournoi, TournoiBde } from './pages/bde/TournoiBde.tsx'
@@ -61,6 +63,8 @@ export const routes: RouteObject[] = [
       { path: 'tournois/nouveau', element: <NouveauTournoi /> },
       { path: 'tournois/:id/:onglet?', element: <TournoiBde /> },
       { path: 'ventes', element: <VentesBde /> },
+      { path: 'ventes/nouveau', element: <NouvelEvenement /> },
+      { path: 'ventes/:id/imprimer/:quoi', element: <Imprimer /> },
       { path: 'ventes/:id/:onglet?', element: <VenteBde /> },
       { path: 'reglages', element: <ReglagesBde /> },
       { path: '*', element: <Introuvable /> },

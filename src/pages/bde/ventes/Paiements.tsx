@@ -3,16 +3,15 @@ import { Case, Champ, Confirmer, Copier, Probleme, useAction } from '../../../co
 import type { Cas } from '../../../domaine/boutique/comparer.ts'
 import { dejaPaye, montantDe, resteAPayer } from '../../../domaine/boutique/commandes.ts'
 import { ajouterJours, jourCourt, jourLong } from '../../../domaine/dates.ts'
-import { prixLisible } from '../../../domaine/etats.ts'
+import { pluriel, prixLisible } from '../../../domaine/etats.ts'
 import type { Commande } from '../../../domaine/types.ts'
 import { useSite } from '../../../site.tsx'
 import type { Envoi, VenteBde } from '../../../stockage/contrat.ts'
 import { stockage } from '../../../stockage/index.ts'
-import { AjouterCommande, decrire } from './Commandes.tsx'
+import { AjouterCommande, quoi } from './Commandes.tsx'
 import { Importer } from './Importer.tsx'
 
 const g = stockage.bde.ventes
-const pluriel = (n: number, un: string, des = `${un}s`) => `${n} ${n > 1 ? des : un}`
 const direEnvoi = (e: Envoi) => `${pluriel(e.envoyes, 'mail envoyé', 'mails envoyés')}.${e.sansAdresse ? ` ${pluriel(e.sansAdresse, 'élève', 'élèves')} sans adresse : préviens-les de vive voix.` : ''}`
 
 /** « CREPIN Eloise » → nom et prénom : la comptable écrit le nom de famille en majuscules. */
@@ -86,7 +85,7 @@ function SansReservation({ c, d, dire }: { c: Cas; d: VenteBde; dire: (m: string
   const [choix, setChoix] = useState('')
   const { reglages } = useSite()
   const prix = d.vente.produits[0]!.prix ?? 0
-  const reservees = d.commandes.filter((x) => x.etat === 'reservee')
+  const reservees = d.commandes.filter((x) => x.etat === 'reservee' && x.paiement === 'ecole-directe')
   const classe = reglages.classes.find((x) => x.toLowerCase() === c.classe.toLowerCase()) ?? ''
   return (
     <li>
@@ -103,7 +102,7 @@ function SansReservation({ c, d, dire }: { c: Cas; d: VenteBde; dire: (m: string
         <div className="pile">
           <button type="button" className="bouton second" onClick={() => setMode('creer')}>Créer sa commande<small>si tu connais sa taille et sa couleur</small></button>
           {reservees.length > 0 && <button type="button" className="bouton second" onClick={() => setMode('relier')}>C'est quelqu'un qui a réservé</button>}
-          {c.reponses.map((r) => <Confirmer key={r.id} nom={r.texte} question={`${prixLisible(c.montant)} seront mis de côté : ce n'est pas un pull.`} oui="Oui, mettre de côté" faire={() => void lancer(() => g.trancher(d.vente.id, c.cle, r.id))} />)}
+          {c.reponses.map((r) => <Confirmer key={r.id} nom={r.texte} question={`${prixLisible(c.montant)} seront mis de côté : ce n'est pas pour cette vente.`} oui="Oui, mettre de côté" faire={() => void lancer(() => g.trancher(d.vente.id, c.cle, r.id))} />)}
         </div>
       )}
     </li>
@@ -125,7 +124,7 @@ function PasPayees({ d, commandes, dire }: { d: VenteBde; commandes: Commande[];
       {commandes.length === 0 ? <p>Personne.</p> : (
         <>
           <ul className="lignes serrees">
-            {commandes.map((c) => <li key={c.id}><b>{c.prenom} {c.nom}, {c.classe}</b><small>{c.numero}, {decrire(c)}, {resteAPayer(c, d.paiements) < montantDe(c) ? `il manque ${prixLisible(resteAPayer(c, d.paiements))}` : prixLisible(montantDe(c))}{c.relanceLe && `, relancé le ${jourCourt(c.relanceLe)}`}{c.veutAnnuler && ', veut annuler'}</small></li>)}
+            {commandes.map((c) => <li key={c.id}><b>{c.prenom} {c.nom}, {c.classe}</b><small>{c.numero}, {quoi(c, d.vente)}, {resteAPayer(c, d.paiements) < montantDe(c) ? `il manque ${prixLisible(resteAPayer(c, d.paiements))}` : prixLisible(montantDe(c))}{c.relanceLe && `, relancé le ${jourCourt(c.relanceLe)}`}{c.veutAnnuler && ', veut annuler'}</small></li>)}
           </ul>
           <Probleme>{erreur}</Probleme>
           <div className="pile suite">
@@ -150,7 +149,7 @@ export function Paiements({ d }: { d: VenteBde }) {
   const [message, dire] = useState('')
   const { comparaison: r, liste, vente: v } = d
   if (importe) return <><h2>Nouvelle liste de la comptable</h2><Importer d={d} annuler={() => setImporte(false)} fini={() => { setImporte(false); dire('Liste lue. Rien n’est encore validé.'); window.scrollTo(0, 0) }} /></>
-  const contact = `Bonjour, nous avons bien votre paiement pour le pull du lycée, mais il nous manque la taille et la couleur. Votre enfant peut les donner au BDE, ou réserver sur notre site avant le ${jourLong(v.finVente)} : ${new URL(`${import.meta.env.BASE_URL}pulls/`, location.href).href} Merci. Le BDE`
+  const contact = `Bonjour, nous avons bien votre paiement pour « ${v.nom} », mais il nous manque la réservation. Votre enfant peut passer au BDE, ou réserver sur notre site avant le ${jourLong(v.finVente)} : ${new URL(`${import.meta.env.BASE_URL}${v.genre === 'pulls' ? 'pulls' : `vente/${v.slug}`}/`, location.href).href} Merci. Le BDE`
   return (
     <>
       <section className="priorite">
@@ -167,7 +166,7 @@ export function Paiements({ d }: { d: VenteBde }) {
           {r.douteux.length === 0 ? <p>Aucun.</p> : <><p>Une carte, une question. Pas sûr ? Laisse la carte : personne n'est relancé ni annulé en attendant.</p><ul className="lignes cas">{r.douteux.map((c) => <CarteCas key={`${c.cle}${c.genre}`} c={c} d={d} />)}</ul></>}
         </section>
       )}
-      <PasPayees d={d} dire={dire} commandes={d.commandes.filter((c) => (r ? r.pasPayees.includes(c.id) : c.etat === 'reservee')).toReversed()} />
+      <PasPayees d={d} dire={dire} commandes={d.commandes.filter((c) => (r ? r.pasPayees.includes(c.id) : c.etat === 'reservee' && c.paiement === 'ecole-directe')).toReversed()} />
       {r && (
         <section>
           <h2>Payé mais sans réservation <small className="compte">{r.sansReservation.length}</small></h2>
