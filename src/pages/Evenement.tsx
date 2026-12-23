@@ -4,7 +4,7 @@ import { Probleme, useAction } from '../composants/Champs.tsx'
 import { ChampsDuDestinataire, ChampsOptions, ChoixProduit, prendre, produitDepart } from '../composants/ChampsEvenement.tsx'
 import { Titre } from '../composants/Communs.tsx'
 import { ChampsEleve } from '../composants/FormulaireCommande.tsx'
-import { ArcsDecores } from '../composants/Motifs.tsx'
+import { Motif } from '../composants/Motifs.tsx'
 import { useFichier } from '../composants/Pull.tsx'
 import { erreurSaisie, rangerSaisie } from '../domaine/boutique/commandes.ts'
 import { compter, optionsDe } from '../domaine/boutique/evenements.ts'
@@ -21,8 +21,8 @@ export function TeteEvenement({ v, apercu = false }: { v: Pick<Vente, 'couleur' 
   const image = useFichier(v.image)
   return (
     <header className={`evenement-tete couleur-${v.couleur}`}>
-      {image ? <img src={image} alt="" /> : <div className="evenement-arcs"><ArcsDecores motif={v.motif} /><ArcsDecores motif={v.motif} /><ArcsDecores motif={v.motif} /></div>}
       {apercu ? <p className="titre">{v.nom}</p> : <Titre onglet={v.nom}>{v.nom}</Titre>}
+      {image ? <img src={image} alt="" /> : <Motif motif={v.motif} />}
     </header>
   )
 }

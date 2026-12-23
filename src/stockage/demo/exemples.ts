@@ -172,7 +172,7 @@ export function creerExemples(): BaseDemo {
         explicationEcole: '', image: null, produits: [PULL],
       },
       {
-        id: 'saint-valentin', slug: 'saint-valentin-2027', genre: 'evenement', lettres: 'SV', nom: 'Saint-Valentin', couleur: 'rose', motif: 'coeurs', active: false,
+        id: 'saint-valentin', slug: 'saint-valentin-2027', genre: 'evenement', lettres: 'SV', nom: 'Saint-Valentin', couleur: 'lilas', motif: 'coeurs', active: false,
         texte: 'Fais livrer une rose ou des chocolats, avec ton petit mot. Anonyme ou signé, à toi de voir.',
         debut: '2027-02-01', finVente: '2027-02-09', limitePaiement: '2027-02-11', livraison: '2027-02-15', explication: 'au stand du BDE, de 11 h 50 à 13 h 40', explicationEcole: '', image: null,
         produits: [

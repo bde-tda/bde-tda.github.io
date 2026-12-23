@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { heureLisible, jourLong } from '../domaine/dates.ts'
+import { heureLisible, jourCourt, jourLong } from '../domaine/dates.ts'
 import { etatMatch, vainqueur } from '../domaine/etats.ts'
 import type { Cote } from '../domaine/types.ts'
 import { useSite } from '../site.tsx'
@@ -26,7 +26,7 @@ function precisionDe(m: MatchAffiche, attendu: boolean): string {
   return ''
 }
 
-/** Une équipe par ligne : deux noms de 24 lettres ne tiennent pas côte à côte sur un téléphone. */
+/** Une fiche de match : les deux équipes l'une sous l'autre, le jour et l'heure à droite. */
 export function LigneMatch({ match: m, avecTournoi = true, avecDate = false, avecLiens = true, children }: Props) {
   const { aujourdhui } = useSite()
   const gagnant = vainqueur(m)
@@ -34,7 +34,7 @@ export function LigneMatch({ match: m, avecTournoi = true, avecDate = false, ave
   const equipe = (cote: Cote) => {
     const [id, nom, buteurs] = cote === 'a' ? [m.idA, m.nomA, m.buteursA] : [m.idB, m.nomB, m.buteursB]
     return (
-      <div className={`etiquette${gagnant === cote ? ' gagne' : ''}${id ? '' : ' inconnue'}`}>
+      <div className={`equipe${gagnant === cote ? ' gagne' : gagnant ? ' perdu' : ''}${id ? '' : ' inconnue'}`}>
         <span>
           {id && avecLiens ? <Link to={`/tournois/${m.tournoiSlug}/equipe/${id}`}>{nom}</Link> : nom}
           {buteurs.length > 0 && <small>{buteurs.join(', ')}</small>}
@@ -45,19 +45,17 @@ export function LigneMatch({ match: m, avecTournoi = true, avecDate = false, ave
   }
   return (
     <li className="match">
-      <div className={`match-heure${avecDate ? ' avec-date' : ''}`}>{m.jour ? heureLisible(m.debut) : '…'}</div>
+      <p className="match-quoi">
+        {avecTournoi && <Link to={`/tournois/${m.tournoiSlug}`}>{m.tournoiNom}</Link>}
+        <span>{m.titre}</span>
+        {m.horaireChange && m.jour && <strong className="change">Horaire changé</strong>}
+      </p>
       <div className="match-corps">
-        <p className="match-quoi">
-          {avecDate && m.jour && <span className="match-date">{jourLong(m.jour)}</span>}
-          {avecTournoi && <Link to={`/tournois/${m.tournoiSlug}`}>{m.tournoiNom}</Link>}
-          <span>{m.titre}</span>
-          {m.horaireChange && m.jour && <strong className="change">Horaire changé</strong>}
-        </p>
-        {equipe('a')}
-        {equipe('b')}
-        {precision && <p className="match-precision">{precision}</p>}
-        {children}
+        <div className="match-equipes">{equipe('a')}{equipe('b')}</div>
+        {m.jour && <p className="match-quand">{avecDate && <span>{jourCourt(m.jour)}</span>}<b>{heureLisible(m.debut)}</b></p>}
       </div>
+      {precision && <p className="match-precision">{precision}</p>}
+      {children}
     </li>
   )
 }

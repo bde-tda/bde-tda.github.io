@@ -1,4 +1,4 @@
-import { BandeauVente } from '../composants/BandeauVente.tsx'
+import { CartesVentes } from '../composants/BandeauVente.tsx'
 import { Titre } from '../composants/Communs.tsx'
 import { useSite } from '../site.tsx'
 import { Fermee } from './Introuvable.tsx'
@@ -10,7 +10,7 @@ export function Boutique() {
     <>
       <Titre onglet="Boutique">La boutique</Titre>
       <p className="chapeau">Tu réserves ici. Rien ne se paie sur ce site.</p>
-      {ventes.map((v) => <BandeauVente key={v.id} v={v} />)}
+      <CartesVentes ventes={ventes} />
     </>
   )
 }

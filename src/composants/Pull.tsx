@@ -2,6 +2,7 @@ import { createElement, useEffect, useState } from 'react'
 import type { Produit } from '../domaine/types.ts'
 import { useLecture } from '../site.tsx'
 import { stockage } from '../stockage/index.ts'
+import { DessinPull } from './Motifs.tsx'
 
 export function useFichier(id: string | null): string | null {
   const lu = useLecture(`fichier:${id}`, async () => ({ ok: true as const, valeur: id ? await stockage.ventes.adresseFichier(id) : null }))
@@ -13,11 +14,10 @@ function Photo({ id, n }: { id: string; n: number }) {
   return <div className="niche">{adresse ? <img src={adresse} alt={`Le pull, photo ${n}`} /> : <span>Photo {n}</span>}</div>
 }
 
-export const Galerie3 = ({ photos }: { photos: string[] }) => (
-  <div className="niches" tabIndex={0} role="group" aria-label="Photos du pull">
-    {photos.length > 0 ? photos.map((id, i) => <Photo key={id} id={id} n={i + 1} />) : [1, 2, 3].map((n) => <div key={n} className="niche"><span>Photo {n}</span></div>)}
-  </div>
-)
+export function Galerie3({ photos, teinte }: { photos: string[]; teinte: string }) {
+  if (photos.length === 0) return <figure className="pull-dessin"><DessinPull teinte={teinte} /><figcaption>Dessin provisoire, en attendant les vraies photos.</figcaption></figure>
+  return <div className="niches" tabIndex={0} role="group" aria-label="Photos du pull">{photos.map((id, i) => <Photo key={id} id={id} n={i + 1} />)}</div>
+}
 
 /** Le programme 3D est lourd : il ne se télécharge que si un modèle existe et que l'élève appuie. */
 export function Vue3D({ modele }: { modele: string }) {

@@ -1,67 +1,8 @@
-import { useId } from 'react'
 import type { Sport, Vente } from '../domaine/types.ts'
 
-/* Formes tirées du logo : arcs du cloître, rosace, trèfle à quatre lobes du pignon. Le logo lui-même n'est jamais redessiné. */
-
-/** Une galerie d'arcs qui se répète sur toute la largeur. */
-export function Galerie({ hauteur = 22, className }: { hauteur?: number; className?: string }) {
-  const id = useId()
-  return (
-    <svg className={className} width="100%" height={hauteur} aria-hidden="true">
-      <defs>
-        <pattern id={id} width="28" height="22" patternUnits="userSpaceOnUse" patternTransform={`scale(${hauteur / 22})`}>
-          <path d="M0 0H28V22H26V15C26 8 20 5 14 1.5C8 5 2 8 2 15V22H0Z" fill="currentColor" />
-          <path d="M5.500 22V15.500C5.500 10.500 10 8 14 5.500C18 8 22.500 10.500 22.500 15.500V22" fill="none" stroke="currentColor" strokeWidth="1" opacity=".55" />
-        </pattern>
-      </defs>
-      <rect width="100%" height={hauteur} fill={`url(#${id})`} />
-    </svg>
-  )
-}
-
-/** La rosace : ses 8 pétales s'allument avec l'avancée du tournoi. */
-export function Rosace({ allumes, taille = 72 }: { allumes: number; taille?: number }) {
-  return (
-    <svg className="rosace" width={taille} height={taille} viewBox="-50 -50 100 100" aria-hidden="true">
-      <circle r="47" className="rosace-bord" />
-      {Array.from({ length: 8 }, (_, i) => (
-        <path key={i} transform={`rotate(${i * 45})`} d="M0 -13C-15 -22 -16 -36 0 -43C16 -36 15 -22 0 -13Z" className={i < allumes ? 'petale allume' : 'petale'} />
-      ))}
-      <Trefle r={5} className="rosace-coeur" />
-    </svg>
-  )
-}
-
-function Trefle({ r, className }: { r: number; className?: string }) {
-  return (
-    <g className={className}>
-      {[[0, -1], [1, 0], [0, 1], [-1, 0]].map(([x, y]) => (
-        <circle key={`${x}${y}`} cx={x! * r} cy={y! * r} r={r} />
-      ))}
-    </g>
-  )
-}
-
-/** Un petit arc par place : plein si la place est prise. */
-export function ArcsPlaces({ prises, total }: { prises: number; total: number }) {
-  return (
-    <span className="arcs-places" aria-hidden="true">
-      {Array.from({ length: total }, (_, i) => (
-        <svg key={i} viewBox="0 0 20 28" className={i < prises ? 'pris' : undefined}>
-          <path d="M1.500 27V13C1.500 7 6 4.500 10 1.500C14 4.500 18.500 7 18.500 13V27Z" />
-        </svg>
-      ))}
-    </span>
-  )
-}
-
-/** Le haut du portail : un arc brisé et ses moulures. */
-export const ArcPortail = () => (
-  <svg className="arc-portail" viewBox="0 0 328 124" preserveAspectRatio="none">
-    <path className="voute" d="M0 124V104C0 58 84 34 164 0C244 34 328 58 328 104V124Z" />
-    <path d="M44 124V112C44 78 104 58 164 30C224 58 284 78 284 112V124" />
-    <path d="M78 124V116C78 92 120 76 164 53C208 76 250 92 250 116V124" />
-  </svg>
+/** Une barre qui se remplit. Le texte à côté dit la même chose. */
+export const Jauge = ({ valeur, max }: { valeur: number; max: number }) => (
+  <span className="jauge" aria-hidden="true"><i style={{ width: `${max ? Math.round((100 * valeur) / max) : 0}%` }} /></span>
 )
 
 export function Ballon({ sport }: { sport: Sport }) {
@@ -95,26 +36,29 @@ export const Trophee = () => (
   </svg>
 )
 
-const COEUR = 'M0 9C-3 5 -11 1 -11 -5C-11 -11 -3 -12 0 -6C3 -12 11 -11 11 -5C11 1 3 5 0 9Z'
-
-/** Trois arcs décorés pour le bandeau d'un événement. */
-export function ArcsDecores({ motif }: { motif: Vente['motif'] }) {
+/** Le dessin d'un événement, quand le BDE n'a pas mis d'image. */
+export function Motif({ motif }: { motif: Vente['motif'] }) {
   return (
-    <svg className="arcs-decores" viewBox="0 0 132 64" aria-hidden="true">
-      {[0, 44, 88].map((x) => (
-        <g key={x} transform={`translate(${x} 0)`}>
-          <path d="M3 64V30C3 17 13 11 22 3C31 11 41 17 41 30V64" fill="#1d1033" fillOpacity=".16" stroke="#1d1033" strokeWidth="3" />
-          <g transform="translate(22 38)" fill="#1d1033">
-            {motif === 'coeurs' && <path d={COEUR} />}
-            {motif === 'boules' && <path d="M-3 -13H3V-9A10 10 0 1 1 -3 -9Z" />}
-            {motif === 'oeufs' && <path d="M0 -12C7 -12 10 -2 10 3C10 9 6 12 0 12C-6 12 -10 9 -10 3C-10 -2 -7 -12 0 -12Z" />}
-            {motif === null && <Trefle r={4.500} />}
-          </g>
-        </g>
-      ))}
+    <svg className="motif" viewBox="0 0 48 48" aria-hidden="true">
+      {motif === 'coeurs' && <path d="M24 41C17 33 6 27 6 17C6 7 19 5 24 15C29 5 42 7 42 17C42 27 31 33 24 41Z" />}
+      {motif === 'boules' && <path d="M20 5H28V12A16 16 0 1 1 20 12Z" />}
+      {motif === 'oeufs' && <path d="M24 5C34 5 40 20 40 28C40 38 33 43 24 43C15 43 8 38 8 28C8 20 14 5 24 5Z" />}
+      {motif === null && <path d="M7 15H41V43H7ZM4 8H44V15H4ZM24 8V43M24 8C14 8 14 1 19 1C23 1 24 8 24 8C24 8 25 1 29 1C34 1 34 8 24 8Z" className="trait-seul" />}
     </svg>
   )
 }
+
+/** Un pull dessiné, de la couleur choisie, en attendant les vraies photos. */
+export const DessinPull = ({ teinte }: { teinte: string }) => (
+  <svg className="dessin-pull" viewBox="0 0 240 240" aria-hidden="true">
+    <path fill={teinte} d="M86 38C62 46 44 54 38 70L18 176C17 182 20 186 25 187L46 191C51 192 55 189 56 184L68 124V198C68 204 72 208 78 208H162C168 208 172 204 172 198V124L184 184C185 189 189 192 194 191L215 187C220 186 223 182 222 176L202 70C196 54 178 46 154 38C146 52 94 52 86 38Z" />
+    <g fill="none" stroke="#000" strokeOpacity=".2" strokeWidth="2.500" strokeLinecap="round">
+      <path d="M80 41C90 62 150 62 160 41" />
+      <path d="M68 192H172M21 170L58 177M219 170L182 177" />
+      <path d="M68 124C68 108 66 96 62 84M172 124C172 108 174 96 178 84" />
+    </g>
+  </svg>
+)
 
 const TRACES = {
   accueil: 'M4 21V11C4 7 8 5 12 2C16 5 20 7 20 11V21H15V15C15 13 13.500 12 12 11C10.500 12 9 13 9 15V21Z',

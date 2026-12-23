@@ -42,13 +42,13 @@ export function Pulls({ v }: { v: Vente }) {
 
   return (
     <>
-      <Titre onglet={v.nom}>{v.nom}</Titre>
       <div className="pull-page">
         <div className="pull-photos">
-          <Galerie3 photos={p.photos} />
+          <Galerie3 photos={p.photos} teinte={(p.couleurs.find((c) => c.nom === s.couleur) ?? p.couleurs[0])?.teinte ?? '#6d28d9'} />
           {p.modele3d && <Vue3D modele={p.modele3d} />}
         </div>
         <div>
+          <Titre onglet={v.nom}>{v.nom}</Titre>
           <p className="prix-pull"><b>{prixLisible(p.prix)}</b>{ouvert && <span>Réserve jusqu'au {jourLong(v.finVente)} à 23&nbsp;h&nbsp;59</span>}</p>
           {v.texte && <p className="chapeau">{v.texte}</p>}
           {!ouvert && <p className="alerte">{p.prix === null ? 'Les réservations ouvriront quand le prix sera connu.' : 'Les réservations sont fermées. Tu as déjà réservé ? Ton lien personnel marche encore.'}</p>}

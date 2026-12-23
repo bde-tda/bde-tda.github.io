@@ -58,8 +58,6 @@ export function jourCourt(j: Jour): string {
   return `${nom.slice(0, 3)}. ${n} ${court}`
 }
 
-/** « 9/2 » */
-export const jourChiffres = (j: Jour) => `${Number(j.slice(8))}/${Number(j.slice(5, 7))}`
 
 // Zone B, année 2026-2027. Premier jour sans cours, puis jour de reprise.
 const VACANCES: [Jour, Jour][] = [

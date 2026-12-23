@@ -1,6 +1,6 @@
-import { useEffect } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { BandeauVente } from '../composants/BandeauVente.tsx'
+import { CartesVentes } from '../composants/BandeauVente.tsx'
 import { CarteTournoi } from '../composants/CarteTournoi.tsx'
 import { Lu } from '../composants/Communs.tsx'
 import { LigneMatch } from '../composants/LigneMatch.tsx'
@@ -20,11 +20,16 @@ function titreDuJour(matchs: MatchAffiche[], tournois: TournoiResume[], aujourdh
   return { debut: 'Bienvenue', fort: 'au BDE' }
 }
 
-function Affiche({ debut, fort, texte }: { debut: string; fort: string; texte: string }) {
+/** La bande violette du haut : le titre, puis les matchs du jour ou du prochain jour. */
+function Affiche({ debut, fort, texte, matchs, children }: { debut: string; fort: string; texte: string; matchs: MatchAffiche[]; children: ReactNode }) {
   return (
     <section className="affiche">
-      <h1>{debut} <em>{fort}</em></h1>
-      {texte && <p>{texte}</p>}
+      <div className="affiche-texte">
+        <h1>{debut} {fort}</h1>
+        {texte && <p>{texte}</p>}
+        {children}
+      </div>
+      {matchs.length > 0 && <ul className="liste-matchs">{matchs.map((x) => <LigneMatch key={x.id} match={x} />)}</ul>}
     </section>
   )
 }
@@ -37,29 +42,28 @@ export function Accueil() {
     document.title = `BDE ${reglages.nomBde}`
   }, [reglages.nomBde])
 
-  const evenements = ventes.filter((v) => v.genre === 'evenement')
-  const pulls = ventes.filter((v) => v.genre === 'pulls')
+  // Une vente d'événement ne dure que quelques jours : elle passe devant les tournois.
+  const evenement = ventes.some((v) => v.genre === 'evenement')
+  const boutique = ventes.length > 0 && <section><h2>La boutique</h2><CartesVentes ventes={ventes.toSorted((v) => (v.genre === 'evenement' ? -1 : 1))} /></section>
 
   return (
     <Lu de={matchs}>
       {(m) => (
         <Lu de={tournois}>
           {(t) => {
-            const duJour = m.filter((x) => x.jour === aujourdhui && !x.annule && !x.sansJouer)
-            const derniers = m.filter((x) => x.score && x.jour && x.jour < aujourdhui).slice(-2).toReversed()
+            const aJouer = m.filter((x) => x.jour && x.jour >= aujourdhui && !x.annule && !x.sansJouer)
+            // Aujourd'hui tant qu'il reste un score à venir, sinon le prochain jour de match.
+            const jour = aJouer.find((x) => x.jour! > aujourdhui || !x.score)?.jour
+            const affiches = aJouer.filter((x) => x.jour === jour)
+            const lieu = affiches[0]?.terrain.toLowerCase()
+            const derniers = m.filter((x) => x.score && x.jour && x.jour <= aujourdhui && x.jour !== jour).slice(-3).toReversed()
             const aLaUne = t.filter((x) => !x.termine).toSorted((x) => (etatTournoi(x, x.placesPrises, aujourdhui) === 'inscriptions' ? -1 : 1))
             return (
               <>
-                <Affiche {...titreDuJour(m, t, aujourdhui)} texte={reglages.accueil} />
-                {evenements.map((v) => <BandeauVente key={v.id} v={v} />)}
-                {duJour.length > 0 && (
-                  <section>
-                    <h2 className="filet"><span>{jourLong(aujourdhui)}</span></h2>
-                    <ul className="liste-matchs">{duJour.map((x) => <LigneMatch key={x.id} match={x} />)}</ul>
-                    <p className="lieu">{duJour[0]!.terrain}</p>
-                    <Link className="bouton" to="/matchs">Tout le calendrier</Link>
-                  </section>
-                )}
+                <Affiche {...titreDuJour(m, t, aujourdhui)} texte={reglages.accueil || (jour === aujourdhui ? `${jourLong(jour)}, ${lieu}` : lieu ?? '')} matchs={affiches}>
+                  {reglages.parties.tournois && <Link className="bouton clair" to={jour ? '/matchs' : '/tournois'}>{jour ? 'Tout le calendrier' : 'Voir les tournois'}</Link>}
+                </Affiche>
+                {evenement && boutique}
                 {aLaUne.length > 0 && (
                   <section>
                     <h2>Les tournois</h2>
@@ -72,7 +76,7 @@ export function Accueil() {
                     <ul className="liste-matchs">{derniers.map((x) => <LigneMatch key={x.id} match={x} avecDate />)}</ul>
                   </section>
                 )}
-                {pulls.length > 0 && <section>{pulls.map((v) => <BandeauVente key={v.id} v={v} />)}</section>}
+                {!evenement && boutique}
               </>
             )
           }}

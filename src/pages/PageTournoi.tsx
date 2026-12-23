@@ -93,7 +93,7 @@ export function PageTournoi() {
                 <section>
                   <h2>Les équipes</h2>
                   {equipes.length === 0 ? <p className="lieu">Sois la première équipe.</p> : (
-                    <ul className="equipes">{equipes.map((e) => <li key={e.id} className="etiquette"><span><Link to={`/tournois/${slug}/equipe/${e.id}`}>{e.nom}</Link></span></li>)}</ul>
+                    <ul className="equipes">{equipes.map((e) => <li key={e.id}><Link to={`/tournois/${slug}/equipe/${e.id}`}>{e.nom}</Link></li>)}</ul>
                   )}
                 </section>
               </>
